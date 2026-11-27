@@ -279,6 +279,17 @@ CORS_ALLOWED_ORIGINS = [
 
 # Viaggio Domain Specific Settings
 VIAGGIO_LLM_PROVIDER = os.environ.get("VIAGGIO_LLM_PROVIDER", "rule_based")
+# Fail fast (P4-D3, risk #5): the configured provider must be a registry key.
+# apps.recommendations.llm.base is import-safe at settings load time (no
+# model/settings dependencies at import time) — P4-F3.
+from apps.recommendations.llm.base import LLM_PROVIDER_KEYS  # noqa: E402
+from django.core.exceptions import ImproperlyConfigured  # noqa: E402
+
+if VIAGGIO_LLM_PROVIDER not in LLM_PROVIDER_KEYS:
+    raise ImproperlyConfigured(
+        f"VIAGGIO_LLM_PROVIDER={VIAGGIO_LLM_PROVIDER!r} is not a known provider; "
+        f"allowed: {list(LLM_PROVIDER_KEYS)}"
+    )
 # Cities included in the periodic weather/AQ refresh jobs (P3-F7, P3-D9).
 VIAGGIO_WEATHER_CITIES = [
     city.strip()
