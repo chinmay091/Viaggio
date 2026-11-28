@@ -290,6 +290,9 @@ if VIAGGIO_LLM_PROVIDER not in LLM_PROVIDER_KEYS:
         f"VIAGGIO_LLM_PROVIDER={VIAGGIO_LLM_PROVIDER!r} is not a known provider; "
         f"allowed: {list(LLM_PROVIDER_KEYS)}"
     )
+# Reservations (P5-D2): a fresh PENDING hold is valid for this many minutes
+# before the sweep marks it EXPIRED.
+VIAGGIO_HOLD_MINUTES = int(os.environ.get("VIAGGIO_HOLD_MINUTES", "15"))
 # Cities included in the periodic weather/AQ refresh jobs (P3-F7, P3-D9).
 VIAGGIO_WEATHER_CITIES = [
     city.strip()
