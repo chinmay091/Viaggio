@@ -18,6 +18,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.places.models import Place
+from apps.recommendations.models import UserInteraction
 
 from .models import SavedPlace
 from .serializers import SavedPlaceCreateSerializer, SavedPlaceSerializer
@@ -89,6 +90,14 @@ class SavedPlaceListCreateView(generics.ListCreateAPIView):
             saved.saved_at = timezone.now()
             saved.save(update_fields=["saved_at"])
 
+        # P4-D6: behavioral signal for the recommendation engine (one create,
+        # no new queries; endpoint response unchanged).
+        UserInteraction.objects.create(
+            user=request.user,
+            place=place,
+            interaction_type=UserInteraction.TYPE_SAVE,
+        )
+
         out = SavedPlaceSerializer(saved)
         return Response(out.data, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
 
@@ -106,4 +115,10 @@ class SavedPlaceDeleteView(APIView):
     def delete(self, request, place_id):
         saved = _get_active_saved_place(place_id, request.user)
         saved.delete()
+        # P4-D6: behavioral signal for the recommendation engine (response unchanged).
+        UserInteraction.objects.create(
+            user=request.user,
+            place=saved.place,
+            interaction_type=UserInteraction.TYPE_UNSAVE,
+        )
         return Response(status=status.HTTP_204_NO_CONTENT)

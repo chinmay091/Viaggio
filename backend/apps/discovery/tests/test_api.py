@@ -16,6 +16,7 @@ from django.utils import timezone
 from apps.discovery.factories import SavedPlaceFactory
 from apps.discovery.models import SavedPlace
 from apps.places.factories import PlaceFactory
+from apps.recommendations.models import UserInteraction
 
 pytestmark = pytest.mark.django_db
 
@@ -135,6 +136,19 @@ class TestSave:
         assert response.status_code == 400
         assert_error_envelope(response.json())
 
+    def test_save_records_user_interaction(self, authed_client, user):
+        """P4-D6: saving writes a `save` UserInteraction (response unchanged)."""
+        place = PlaceFactory()
+        assert UserInteraction.objects.count() == 0
+
+        response = authed_client.post(SAVED_URL, {"place_id": str(place.pk)}, format="json")
+
+        assert response.status_code == 201
+        interactions = UserInteraction.objects.filter(user=user, place=place)
+        assert interactions.count() == 1
+        assert interactions[0].interaction_type == UserInteraction.TYPE_SAVE
+        assert interactions[0].metadata == {}
+
 
 class TestList:
     """GET /discovery/saved/ — per-user scoping + ordering."""
@@ -198,6 +212,19 @@ class TestDelete:
 
         assert response.status_code == 404
         assert_error_envelope(response.json())
+
+    def test_unsave_records_user_interaction(self, authed_client, user):
+        """P4-D6: unsaving writes an `unsave` UserInteraction (response unchanged)."""
+        place = PlaceFactory()
+        assert authed_client.post(SAVED_URL, {"place_id": str(place.pk)}, format="json").status_code == 201
+        UserInteraction.objects.all().delete()
+
+        response = authed_client.delete(saved_url(place))
+
+        assert response.status_code == 204
+        interactions = UserInteraction.objects.filter(user=user, place=place)
+        assert interactions.count() == 1
+        assert interactions[0].interaction_type == UserInteraction.TYPE_UNSAVE
 
 
 class TestIsolationAtScale:
