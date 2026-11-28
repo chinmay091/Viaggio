@@ -118,6 +118,7 @@ class RecommendationCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
+        request=None,  # query-string only: no request body (P4-F5 schema fix)
         parameters=[LAT_PARAM, LNG_PARAM, RADIUS_PARAM, TOP_N_PARAM],
         responses={200: RecommendationResponseSerializer, 202: ASYNC_RESPONSE_SCHEMA},
         summary="Create a recommendation job",
