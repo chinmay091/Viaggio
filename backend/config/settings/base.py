@@ -87,6 +87,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.common.middleware.IdempotencyKeyMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.common.middleware.RequestLoggingMiddleware",
@@ -293,6 +294,9 @@ if VIAGGIO_LLM_PROVIDER not in LLM_PROVIDER_KEYS:
 # Reservations (P5-D2): a fresh PENDING hold is valid for this many minutes
 # before the sweep marks it EXPIRED.
 VIAGGIO_HOLD_MINUTES = int(os.environ.get("VIAGGIO_HOLD_MINUTES", "15"))
+
+# IdempotencyKey replay TTL (P5-D6): stored responses are replayed for 24 h.
+VIAGGIO_IDEMPOTENCY_TTL_HOURS = 24
 # Cities included in the periodic weather/AQ refresh jobs (P3-F7, P3-D9).
 VIAGGIO_WEATHER_CITIES = [
     city.strip()
