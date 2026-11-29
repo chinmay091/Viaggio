@@ -4,9 +4,12 @@ Bookings models for Viaggio (Phase 5).
 ``Reservation`` — the base aggregate + five-state machine (P5-D1, data-model §2.5).
 ``Payment`` — simulated payment stub row (P5-D7).
 ``IdempotencyKey`` — client-supplied replay cache (BigAutoField, P5-D6).
+``RestaurantReservation`` — restaurant slot fields (data-model §2.3, P5-D3).
+``HotelReservation`` — hotel stay fields (data-model §2.4, P5-D5).
 """
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
@@ -166,6 +169,14 @@ class Reservation(AuditModel):
         return f"Reservation({self.reservation_type}, {self.status}, v{self.version})"
 
 
+#: Reservation statuses that block a slot or room (P5-D3): a PENDING hold and
+#: a CONFIRMED booking both occupy the slot; terminal states never do.
+BLOCKING_STATUSES = (Reservation.STATUS_PENDING, Reservation.STATUS_CONFIRMED)
+
+#: Longest hotel stay supported in v1 (P5-D5).
+MAX_STAY_NIGHTS = 30
+
+
 class Payment(AuditModel):
     """
     A (simulated) payment attached to a reservation (P5-D7).
@@ -255,4 +266,131 @@ class IdempotencyKey(models.Model):
 
     def __str__(self):
         return f"IdempotencyKey(user={self.user_id}, {self.key}, {self.endpoint})"
+
+
+class RestaurantReservation(AuditModel):
+    """
+    Restaurant-specific fields for a reservation (data-model §2.3, P5-D3).
+
+    v1 books exactly one table — the ``tables`` M2M holds a single row
+    (combined multi-table booking is schema-only). The occupied interval is
+    ``[time_slot_start, time_slot_end)`` with ``time_slot_end`` =
+    start + ``restaurant.average_meal_duration_min``.
+    """
+
+    reservation = models.OneToOneField(
+        Reservation,
+        on_delete=models.CASCADE,
+        related_name="restaurant_reservation",
+        help_text="Base reservation aggregate (reservation_type='restaurant')",
+    )
+    restaurant = models.ForeignKey(
+        "restaurants.Restaurant",
+        on_delete=models.CASCADE,
+        related_name="reservations",
+        help_text="Restaurant venue",
+    )
+    tables = models.ManyToManyField(
+        "restaurants.Table",
+        related_name="reservations",
+        help_text="Booked tables (v1: exactly one row, P5-D3)",
+    )
+    party_size = models.PositiveIntegerField(help_text="Guests at the reservation")
+    date = models.DateField(help_text="Reservation date (IST wall clock)")
+    time_slot_start = models.TimeField(help_text="Slot start (30-min boundary, P5-D3)")
+    time_slot_end = models.TimeField(
+        help_text="Slot end = start + average_meal_duration_min (cross-midnight unsupported in v1)"
+    )
+    special_requests = models.TextField(blank=True, default="")
+
+    class Meta:
+        db_table = "bookings_restaurantreservation"
+        indexes = [
+            models.Index(fields=["restaurant", "date"], name="idx_restrres_restaurant_date"),
+        ]
+
+    def __str__(self):
+        return (
+            f"RestaurantReservation({self.restaurant.place.name}, "
+            f"{self.date} {self.time_slot_start:%H:%M})"
+        )
+
+
+class HotelReservation(AuditModel):
+    """
+    Hotel-specific fields for a reservation (data-model §2.4, P5-D5).
+
+    Stay = nights ``[check_in_date, check_out_date)`` (half-open).
+    ``clean()`` enforces ``check_out_date > check_in_date``, the
+    ``MAX_STAY_NIGHTS`` cap, and ``guests <= room_type.capacity``.
+    """
+
+    reservation = models.OneToOneField(
+        Reservation,
+        on_delete=models.CASCADE,
+        related_name="hotel_reservation",
+        help_text="Base reservation aggregate (reservation_type='hotel')",
+    )
+    hotel = models.ForeignKey(
+        "hotels.Hotel",
+        on_delete=models.CASCADE,
+        related_name="reservations",
+        help_text="Hotel venue",
+    )
+    room = models.ForeignKey(
+        "hotels.Room",
+        on_delete=models.CASCADE,
+        related_name="reservations",
+        help_text="Specific room assigned (row-lock choke point, P5-D5)",
+    )
+    room_type = models.ForeignKey(
+        "hotels.RoomType",
+        on_delete=models.CASCADE,
+        related_name="reservations",
+        help_text="Room class the stay was booked under",
+    )
+    check_in_date = models.DateField(help_text="First night (inclusive)")
+    check_out_date = models.DateField(help_text="Departure date (exclusive)")
+    guests = models.PositiveIntegerField(help_text="Guests (must fit room_type.capacity)")
+    special_requests = models.TextField(blank=True, default="")
+
+    class Meta:
+        db_table = "bookings_hotelreservation"
+        indexes = [
+            models.Index(fields=["hotel", "check_in_date"], name="idx_hotres_hotel_checkin"),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.check_in_date and self.check_out_date:
+            if self.check_out_date <= self.check_in_date:
+                raise ValidationError(
+                    {"check_out_date": "check_out_date must be after check_in_date."}
+                )
+            nights = (self.check_out_date - self.check_in_date).days
+            if nights > MAX_STAY_NIGHTS:
+                raise ValidationError(
+                    {
+                        "check_out_date": (
+                            f"Stays longer than {MAX_STAY_NIGHTS} nights are not supported."
+                        )
+                    }
+                )
+        if self.guests and self.room_type_id:
+            room_type = self.room_type
+            if self.guests > room_type.capacity:
+                raise ValidationError(
+                    {
+                        "guests": (
+                            f"guests cannot exceed the room type capacity "
+                            f"({room_type.capacity})."
+                        )
+                    }
+                )
+
+    def __str__(self):
+        return (
+            f"HotelReservation({self.hotel.place.name}, "
+            f"{self.check_in_date}..{self.check_out_date})"
+        )
 

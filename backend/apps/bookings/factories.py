@@ -7,16 +7,25 @@ via ``LazyFunction`` so frozen-time tests can override them explicitly.
 """
 
 import uuid
-from decimal import Decimal
+from datetime import time
 from datetime import timedelta
+from decimal import Decimal
 
 import factory
 from django.conf import settings
 from django.utils import timezone
 
 from apps.accounts.factories import UserFactory
+from apps.hotels.factories import HotelFactory, RoomFactory, RoomTypeFactory
+from apps.restaurants.factories import RestaurantFactory, TableFactory
 
-from .models import IdempotencyKey, Payment, Reservation
+from .models import (
+    HotelReservation,
+    IdempotencyKey,
+    Payment,
+    Reservation,
+    RestaurantReservation,
+)
 
 
 class ReservationFactory(factory.django.DjangoModelFactory):
@@ -73,3 +82,50 @@ class IdempotencyKeyFactory(factory.django.DjangoModelFactory):
     response_body = factory.LazyFunction(dict)
     created_at = factory.LazyFunction(timezone.now)
     expires_at = factory.LazyFunction(lambda: timezone.now() + timedelta(hours=24))
+
+
+class RestaurantReservationFactory(factory.django.DjangoModelFactory):
+    """
+    Restaurant slot submodel (P5-D3): PENDING reservation on a single table,
+    12:00–13:30 by default. ``tables`` takes an explicit list or creates one.
+    """
+
+    class Meta:
+        model = RestaurantReservation
+
+    reservation = factory.SubFactory(
+        ReservationFactory, reservation_type=Reservation.TYPE_RESTAURANT
+    )
+    restaurant = factory.SubFactory(RestaurantFactory)
+    party_size = 2
+    date = factory.LazyFunction(lambda: timezone.now().date())
+    time_slot_start = time(12, 0)
+    time_slot_end = time(13, 30)
+    special_requests = ""
+
+    @factory.post_generation
+    def tables(self, create, extracted, **kwargs):
+        if create:
+            tables = list(extracted) if extracted else [TableFactory(restaurant=self.restaurant)]
+            self.tables.set(tables)
+
+
+class HotelReservationFactory(factory.django.DjangoModelFactory):
+    """
+    Hotel stay submodel (P5-D5): PENDING reservation for two nights starting
+    tomorrow on a single room.
+    """
+
+    class Meta:
+        model = HotelReservation
+
+    reservation = factory.SubFactory(
+        ReservationFactory, reservation_type=Reservation.TYPE_HOTEL
+    )
+    hotel = factory.SubFactory(HotelFactory)
+    room_type = factory.SubFactory(RoomTypeFactory)
+    room = factory.LazyAttribute(lambda o: RoomFactory(room_type=o.room_type))
+    check_in_date = factory.LazyFunction(lambda: timezone.now().date() + timedelta(days=1))
+    check_out_date = factory.LazyAttribute(lambda o: o.check_in_date + timedelta(days=2))
+    guests = 2
+    special_requests = ""
