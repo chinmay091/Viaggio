@@ -268,6 +268,14 @@ CELERY_BEAT_SCHEDULE = {
         "task": "activity.refresh_area_context",
         "schedule": crontab(minute=35),
     },
+    "bookings-sweep-hourly": {
+        "task": "bookings.sweep_reservations",
+        "schedule": crontab(minute=10),
+    },
+    "notifications-process-outbox-10m": {
+        "task": "notifications.process_outbox",
+        "schedule": crontab(minute="*/10"),
+    },
 }
 
 # CORS Configuration
@@ -306,3 +314,14 @@ VIAGGIO_WEATHER_CITIES = [
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
 OSRM_BASE_URL = os.environ.get("OSRM_BASE_URL", "http://localhost:5000")
+
+# Email Configuration (P5-D9: console in dev/test, SMTP via env in prod)
+EMAIL_BACKEND = os.environ.get(
+    "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
+)
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "localhost")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "True").lower() in ("true", "1", "yes")
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@viaggio.local")
