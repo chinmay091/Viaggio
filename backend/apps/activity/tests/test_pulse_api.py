@@ -20,6 +20,7 @@ import zoneinfo
 
 import h3
 import pytest
+from django.db import connections
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient
@@ -396,6 +397,8 @@ class TestConcurrentCheckIn:
                 results.append(resp.status_code)
             except Exception as exc:  # pragma: no cover - test harness
                 results.append(exc)
+            finally:
+                connections.close_all()  # this thread's connection; lets the test DB be dropped
 
         threads = [threading.Thread(target=worker) for _ in range(n)]
         for t in threads:

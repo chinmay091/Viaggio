@@ -16,6 +16,7 @@ import threading
 import time
 
 import pytest
+from django.db import connections
 
 from apps.places.factories import ANCHOR_LAT, ANCHOR_LNG, PlaceFactory
 from apps.recommendations.factories import RecommendationJobFactory
@@ -75,6 +76,8 @@ class TestDoubleRunConcurrency:
                 outcomes.append(run_job(str(job.pk)))
             except Exception as exc:  # pragma: no cover - test harness
                 outcomes.append(exc)
+            finally:
+                connections.close_all()  # this thread's connection; lets the test DB be dropped
 
         threads = [threading.Thread(target=worker) for _ in range(2)]
         for t in threads:
