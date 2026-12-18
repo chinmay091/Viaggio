@@ -138,6 +138,10 @@ else:
             "HOST": db_host,
             "PORT": db_port,
             "CONN_MAX_AGE": 60,
+            # JIT compiles any query whose estimated cost passes jit_above_cost. For
+            # this app's short queries that is pure overhead: a 25 km near/ in a dense
+            # city spent 13-19 ms per query compiling (BENCHMARKS.md, section 4).
+            "OPTIONS": {"options": "-c jit=off"},
         }
     }
 
