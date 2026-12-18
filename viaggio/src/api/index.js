@@ -15,7 +15,7 @@ export const getPlacesData = async (type, sw, ne) => {
             tr_longitude: ne.lng ,
       },
       headers: {
-        'X-RapidAPI-Key': '2730a399d3mshd9e89b142f7aa0ep1e5d10jsn4255c034d234',
+        'X-RapidAPI-Key': process.env.REACT_APP_RAPID_API_TRAVEL_API_KEY,
         'X-RapidAPI-Host': 'travel-advisor.p.rapidapi.com'
       }
   });
@@ -34,7 +34,7 @@ const options = {
   method: 'GET',
   url: `https://forecast9.p.rapidapi.com/rapidapi/forecast/${lat}/${lng}/summary/`,
   headers: {
-    'X-RapidAPI-Key': 'd922508a0fmsh8d03f9ece8d4fbdp1b6878jsn4f353ffcbe0b',
+    'X-RapidAPI-Key': process.env.REACT_APP_RAPID_API_WEATHER_API_KEY,
     'X-RapidAPI-Host': 'forecast9.p.rapidapi.com'
   }
 };
