@@ -6,6 +6,7 @@ of the Mumbai anchor at known distances, so distance order is controlled.
 """
 
 import math
+import re
 from datetime import datetime, timedelta
 from decimal import Decimal
 from urllib.parse import urlencode
@@ -272,3 +273,34 @@ class TestApi:
     def test_does_not_shadow_the_job_endpoint(self, api_client, user):
         api_client.force_authenticate(user=user)
         assert api_client.get("/api/v1/recommendations/00000000-0000-0000-0000-000000000000/").status_code == 404
+
+
+class TestQueries:
+    @pytest.fixture(autouse=True)
+    def srid_cached(self):
+        rank()  # GeoDjango looks up spatial_ref_sys once per process on the first distance query
+    def test_query_count_does_not_grow_with_candidates(self, django_assert_num_queries):
+        from apps.places.factories import TagFactory
+
+        tag = TagFactory(name="south_indian")
+        for i in range(30):
+            place("restaurant", north_m=100 + i * 10, tags=[tag])
+        # weather, air quality, candidates, and tags for the 10 returned places only
+        with django_assert_num_queries(4) as queries:
+            result = rank()
+            assert all(list(stop.place.tags.all()) == [tag] for stop in result.results)
+        tags_sql = queries.captured_queries[-1]["sql"]
+        returned = {stop.place.pk.hex for stop in result.results}
+        assert set(re.findall(r"'([0-9a-f]{32})'::uuid", tags_sql)) == returned
+
+    def test_cuisine_preferences_load_tags_for_every_candidate_once(self, user, django_assert_num_queries):
+        from apps.places.factories import TagFactory
+
+        UserPreference.objects.create(user=user, preferred_cuisines=["South Indian"])
+        user = type(user).objects.get(pk=user.pk)
+        tagged = TagFactory(name="south_indian")
+        place("restaurant", "pizza", north_m=100, name="Pizza")
+        place("restaurant", "pizza", north_m=400, name="Tagged", tags=[tagged])
+        # preferences, weather, air quality, candidates, tags
+        with django_assert_num_queries(5):
+            assert names(rank(user=user)) == ["Tagged", "Pizza"]

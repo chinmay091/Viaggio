@@ -37,7 +37,7 @@ from uuid import UUID
 
 import h3
 from django.contrib.gis.db.models.functions import Distance
-from django.db.models import Q
+from django.db.models import Q, prefetch_related_objects
 from django.utils import timezone
 
 from apps.geo.models import AirQualityData, WeatherData
@@ -242,13 +242,17 @@ def rank_next_stops(
     pref_dietary = set(prefs["dietary"])
     conditions = current_conditions(anchor, now)
 
+    # Tags matter for scoring only with cuisine or dietary preferences. Otherwise they are
+    # loaded for the returned places alone: for ~250 candidates they were a third of the time.
+    tags_for_scoring = bool(pref_cuisines or pref_dietary)
     candidates = (
         Place.objects.filter(is_active=True, location__dwithin=(anchor, radius_m))
         .filter(VISITABLE)
         .annotate(distance_m=Distance("location", anchor))
         .order_by("distance_m", "pk")
-        .prefetch_related("tags")
     )
+    if tags_for_scoring:
+        candidates = candidates.prefetch_related("tags")
     if exclude is not None:
         candidates = candidates.exclude(pk=exclude)
     candidates = list(candidates[:NEAREST_CANDIDATES])
@@ -287,7 +291,7 @@ def rank_next_stops(
         if matched_categories:
             score += CATEGORY_WEIGHT
             reasons.append(f"matches preferred category '{matched_categories[0]}'")
-        tag_names = {_norm(tag.name) for tag in place.tags.all()}
+        tag_names = {_norm(tag.name) for tag in place.tags.all()} if tags_for_scoring else set()
         cuisines = sorted(pref_cuisines & (tag_names | ({_norm(place.subcategory)} - {""})))
         if cuisines:
             score += CUISINE_WEIGHT
@@ -310,11 +314,14 @@ def rank_next_stops(
         )
 
     ranked.sort(key=lambda stop: (-stop.score, stop.distance_m, stop.place.pk))
+    ranked = ranked[:top_n]
+    if not tags_for_scoring:
+        prefetch_related_objects([stop.place for stop in ranked], "tags")  # the response shows them
     return NextStops(
         generated_at=now,
         radius_m=radius_m,
         conditions=conditions,
         considered=len(candidates),
         left_out_closed=left_out_closed,
-        results=ranked[:top_n],
+        results=ranked,
     )
