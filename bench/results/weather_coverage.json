@@ -1,0 +1,143 @@
+{
+  "recorded_at": "2026-12-18T19:42:40+00:00",
+  "commit": "28fe9a9",
+  "machine": {
+    "python": "3.12.16",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+    "cpus": 16,
+    "cpu": "AMD Ryzen 9 270 w/ Radeon 780M Graphics",
+    "memory_gb": 7.4
+  },
+  "cities": [
+    {
+      "city": "Mumbai",
+      "boundary": {
+        "source": "nominatim",
+        "source_id": "relation/7888990"
+      },
+      "by_name": {
+        "places": 1689,
+        "cells": 112
+      },
+      "by_boundary": {
+        "places": 11831,
+        "cells": 112
+      },
+      "cells_in_both": 91,
+      "cells_only_by_name": 21,
+      "cells_only_by_boundary": 21,
+      "places_in_boundary_by_city_value": [
+        {
+          "city": "(blank)",
+          "places": 9557
+        },
+        {
+          "city": "Mumbai",
+          "places": 1654
+        },
+        {
+          "city": "mumbai",
+          "places": 181
+        },
+        {
+          "city": "Bandra, Mumbai",
+          "places": 68
+        },
+        {
+          "city": "Mulund (West)",
+          "places": 68
+        },
+        {
+          "city": "MUMBAI",
+          "places": 53
+        },
+        {
+          "city": "Mulund (East)",
+          "places": 31
+        },
+        {
+          "city": "Mumabi",
+          "places": 21
+        },
+        {
+          "city": "Chembur, Mumbai",
+          "places": 18
+        },
+        {
+          "city": "Dadar(East), Mumbai",
+          "places": 10
+        }
+      ],
+      "places_named_but_outside_boundary": 35,
+      "places_in_boundary_with_weather": {
+        "by_name": 11775,
+        "by_boundary": 11831
+      }
+    },
+    {
+      "city": "Bengaluru",
+      "boundary": {
+        "source": "nominatim",
+        "source_id": "relation/7902476"
+      },
+      "by_name": {
+        "places": 1847,
+        "cells": 154
+      },
+      "by_boundary": {
+        "places": 35080,
+        "cells": 154
+      },
+      "cells_in_both": 116,
+      "cells_only_by_name": 38,
+      "cells_only_by_boundary": 38,
+      "places_in_boundary_by_city_value": [
+        {
+          "city": "(blank)",
+          "places": 30338
+        },
+        {
+          "city": "Bangalore",
+          "places": 2151
+        },
+        {
+          "city": "Bengaluru",
+          "places": 1757
+        },
+        {
+          "city": "bangalore",
+          "places": 312
+        },
+        {
+          "city": "BANGALORE",
+          "places": 41
+        },
+        {
+          "city": "bengaluru",
+          "places": 29
+        },
+        {
+          "city": "Banashankari,Bangalore",
+          "places": 27
+        },
+        {
+          "city": "Bengaluru,",
+          "places": 24
+        },
+        {
+          "city": "Beṅgaḷūru",
+          "places": 22
+        },
+        {
+          "city": "Marathahalli, Bangalore",
+          "places": 21
+        }
+      ],
+      "places_named_but_outside_boundary": 90,
+      "places_in_boundary_with_weather": {
+        "by_name": 33846,
+        "by_boundary": 35080
+      }
+    }
+  ]
+}

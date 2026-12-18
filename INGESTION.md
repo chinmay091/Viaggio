@@ -59,6 +59,10 @@ Running the job again fetches that tile.
 **Idempotency key:** `(h3_index, timestamp, source)`, one row per H3 resolution-7 cell, hour
 and provider. Unique constraints `uniq_geo_weather_h3_ts_src` and `uniq_geo_aq_h3_ts_src`.
 
+**Which cells:** those of the active places inside the city's boundary when one is loaded
+(`load_city`), otherwise those of the places whose `city` equals the configured name. Measured on
+Mumbai and Bengaluru: [BENCHMARKS.md, section 5.2](BENCHMARKS.md#52-weather-coverage-city-name-or-city-boundary).
+
 Until 18 Dec 2026 the weather key also contained `is_forecast`, which is computed from the clock
 (`timestamp > now`). When an hour passed, the next run stored a second row for that hour. The dev
 database had 104 rows for 96 keys. Migration `geo.0005` removes the duplicates (it keeps the newest

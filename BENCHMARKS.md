@@ -3,13 +3,13 @@
 Every number below comes from a committed script in [`bench/`](bench/) and its JSON record in
 [`bench/results/`](bench/results/). Each record stores its commit, run time and machine.
 Numbers are reported as measured; nothing was tuned to reach a target. The nearby-query results taken
-before the fix in section 4 are kept in [`bench/results/baseline/`](bench/results/baseline/).
+before the fixes in sections 4 and 5 are kept in [`bench/results/baseline/`](bench/results/baseline/).
 
 ## Environment
 
 | | |
 |---|---|
-| Commits | Ingestion: `28e9b3c`. Nearby queries before the fix (sections 2 and 3): `1fcdd97`. After the fix (section 4): `2c9158b` |
+| Commits | Ingestion: `28e9b3c`. Nearby queries before the fix (sections 2 and 3): `1fcdd97`. After the fix (section 4): `2c9158b`. Next stop (section 5): `28fe9a9`, after its fix `0e83912` |
 | Machine | AMD Ryzen 9 270, Windows 11 host (15.3 GB RAM), Docker Desktop 28.4.0 (WSL2 VM: 16 vCPUs, 7.4 GB RAM) |
 | Software | Python 3.12.16, Django 5.2.20, PostgreSQL 16.4 with PostGIS 3.4.3 (`postgis/postgis:16-3.4` defaults: `shared_buffers` 128 MB, `work_mem` 4 MB), h3 4.5.1, k6 v1.2.3 |
 | API server | gunicorn 27.0.1, 4 sync workers, `config.settings.production`, on its own database `viaggio_bench` in the same Postgres (`docker compose --profile bench`) |
@@ -269,11 +269,107 @@ time only, median of 3 runs per center, 20 centers per area, JIT off. Millisecon
   (`MALLOC_MMAP_THRESHOLD_`), a server-wide setting that was not tested here because the benchmark database
   shares its Postgres server with the dev database.
 
+## 5. Next stop: `GET /recommendations/next/`
+
+Where to go next, near you, right now: places worth visiting within walking distance that will be open
+when you arrive and for 30 minutes after, ranked by distance, listed opening hours, current weather and
+air quality, and the user's preferences. How it ranks: [README](README.md#where-to-go-next) and
+[`next_stop.py`](backend/apps/recommendations/next_stop.py).
+
+### 5.1 Opening hours in the data
+
+[`bench/opening_hours_coverage.py`](bench/opening_hours_coverage.py), commit `28fe9a9`
+([result](bench/results/opening_hours_coverage.json)):
+
+| | |
+|---|---|
+| Active places | 482,645 |
+| With an OSM `opening_hours` tag | 28,271 (5.9%), in 5,169 distinct strings |
+| Understood by the parser | 26,445: 93.5% of those, 5.5% of all places |
+| Not understood | 1,826. Most common: `sunrise-sunset` (280), bare times such as `09:00`, month and date rules, `Sa[1,3,5]`, `8:00 AM - 6:00 PM` |
+
+Hours the parser does not understand count as unknown, like the 94.1% of places with no tag. Those places
+use typical hours for their kind, and the response marks them `"hours": "assumed"`.
+
+### 5.2 Weather coverage: city name or city boundary
+
+The ranking needs weather where the user stands. Weather cells were chosen from places whose `city` text
+equals the configured name; with a boundary loaded they are now chosen by location (`4b7e6b7`).
+[`bench/weather_coverage.py`](bench/weather_coverage.py), commit `28fe9a9`
+([result](bench/results/weather_coverage.json)), boundaries from Nominatim: Mumbai `relation/7888990`
+(475 km²), Bengaluru `relation/7902476` (716 km²).
+
+| City | Places tagged with the name | Places inside the boundary | Untagged inside | Weather cells by name / by boundary / in both | Places inside with weather, by name → by boundary | Tagged places outside the boundary |
+|---|---|---|---|---|---|---|
+| Mumbai | 1,689 | 11,831 | 9,557 | 112 / 112 / 91 | 11,775 → 11,831 (+0.5%) | 35 |
+| Bengaluru | 1,847 | 35,080 | 30,338 | 154 / 154 / 116 | 33,846 → 35,080 (+3.5%) | 90 |
+
+- **The coverage gain is small.** Most places inside the city carry no city tag, but they mostly share
+  weather cells with places that do. By name, 99.5% (Mumbai) and 96.5% (Bengaluru) of the places inside
+  the city already had weather.
+- **The larger effect is where the requests go.** By name, 21 of Mumbai's 112 cells and 38 of Bengaluru's
+  154 lay outside the city, behind places tagged with its name elsewhere. The boundary fetches the city's
+  own cells instead. Both ways give the same number of cells in both cities; a separate count in SQL and
+  h3 gave the same totals.
+- **Found on the way:** `load_city` crashed on Nominatim's answer for Mumbai, a MultiPolygon (two parts),
+  and dropped holes from single polygons. Fixed in `4b7e6b7` with a test that fails on the old code.
+
+### 5.3 Latency in-process
+
+[`bench/next_stop_latency.py`](bench/next_stop_latency.py): `rank_next_stops`, the function `next/` runs,
+for the 200 dense and 200 sparse centers (section 2); no HTTP, auth or serialization. Radius 2,000 m (a new
+user's walking distance), top 10, no user preferences, clock fixed at Saturday 19 Dec 2026, 13:00 and 21:00
+IST. A new Postgres backend per area and clock, one warm-up pass, one measured pass of 200 calls. Database
+time is measured around each query; the rest is Python (opening hours, scoring, sorting).
+
+Finding: [cProfile](https://docs.python.org/3/library/profile.html) over 40 dense centers put a third of
+the time in loading tags for every candidate (about 250), which only cuisine and dietary preferences use.
+Fix `0e83912`: tags are loaded for every candidate only when the user has such preferences, otherwise for
+the 10 returned places. A test pins it.
+
+Milliseconds. Before `28fe9a9` ([result](bench/results/baseline/next_stop_latency.json)), after `0e83912`
+([result](bench/results/next_stop_latency.json)):
+
+| Area | Clock | Before p50 / p95 / p99 | After p50 / p95 / p99 | Database p50 | Python p50 | Candidates p50 (max) | Left out as closed, p50 |
+|---|---|---|---|---|---|---|---|
+| dense | 13:00 | 26.0 / 113.7 / 130.9 | 17.8 / 30.0 / 76.3 | 7.1 → 5.7 | 19.0 → 12.1 | 251.5 (500) | 1 |
+| dense | 21:00 | 25.2 / 110.8 / 124.3 | 17.3 / 29.9 / 73.9 | 6.9 → 5.7 | 18.1 → 11.7 | 251.5 (500) | 51 |
+| sparse | 13:00 | 5.2 / 7.2 / 8.7 | 5.0 / 6.7 / 7.8 | 3.0 → 3.0 | 2.2 → 2.2 | 0 (23) | 0 |
+| sparse | 21:00 | 6.6 / 9.1 / 10.6 | 5.1 / 7.5 / 8.9 | 3.7 → 3.0 | 2.9 → 2.2 | 0 (23) | 0 |
+
+- In dense areas p95 fell from 114 to 30 ms. Python is still most of the time: building about 250 place
+  objects and checking their hours.
+- The sparse centers have a median of 0 visitable places within 2 km (they were picked for having almost
+  no places of any kind nearby), so the sparse rows measure an empty search.
+- Weather or air quality was found for 7 of the 200 dense centers (the benchmark database has weather
+  for Mumbai only), so the weather term rarely changed a score here. Its cost, two indexed lookups, is in
+  every request's database time.
+- With cuisine or dietary preferences, tags are still loaded for every candidate; that case was not
+  measured.
+
+### 5.4 HTTP load (k6)
+
+`sh bench/k6_matrix.sh next` (same k6 script as section 3, `ENDPOINT=next`), commit `0e83912`, radius
+2,000 m. It ran from 01:17 to 01:19 IST (Saturday). The server uses its own clock, so most places were
+closed (typical restaurant hours end at 23:00): less scoring work than the 13:00 run in 5.3. Summary:
+[`bench/results/k6_next_summary.txt`](bench/results/k6_next_summary.txt).
+
+| Area | VUs | p50 | p95 | p99 | max | Failed | Throughput |
+|---|---|---|---|---|---|---|---|
+| dense | 1 | 20.8 ms | 33.7 ms | 86.1 ms | 399.5 ms | 0.00% | 41 req/s |
+| sparse | 1 | 8.8 ms | 11.8 ms | 14.3 ms | 72.3 ms | 0.00% | 100 req/s |
+| dense | 10 | 59.2 ms | 91.7 ms | 136.4 ms | 173.2 ms | 0.00% | 154 req/s |
+| sparse | 10 | 26.6 ms | 35.7 ms | 44.5 ms | 55.4 ms | 0.00% | 358 req/s |
+
+For comparison, `near/` at 1 km in dense areas with 10 VUs: p95 54.4 ms, 213 req/s (section 4.1).
+
 ## Not measured
 
 - **Cold cache.** Every number is with warm Postgres buffers. The OS page cache sits in the Docker VM that
   also runs other projects' containers, so it was not dropped.
-- **Other endpoints and the write path under load.** Only `near/` was load-tested.
+- **Other endpoints and the write path under load.** Only `near/` and `recommendations/next/` were load-tested.
+- **Next stop in daytime over HTTP, and with preferences.** The k6 run in 5.4 was at night; the daytime figures
+  are in-process only (5.3). Users with cuisine or dietary preferences were not measured.
 - **One machine.** Everything ran on one laptop under Docker Desktop; absolute numbers will differ on a server.
 
 ## Reproduce
@@ -293,7 +389,9 @@ docker run --rm -v "$PWD/bench:/bench" python:3.12-slim sh -c \
 docker compose up -d postgres redis
 docker compose exec postgres psql -U viaggio_user -d viaggio -c "CREATE DATABASE viaggio_bench"
 docker compose --profile bench up -d --build
-docker compose exec bench_api python manage.py shell -c "from apps.accounts.models import User; \
+# manage.py runs under production settings, which need a secret key; the bench scripts make their own.
+export BENCH_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
+docker compose exec -e DJANGO_SECRET_KEY="$BENCH_KEY" bench_api python manage.py shell -c "from apps.accounts.models import User; \
   u, _ = User.objects.get_or_create(email='bench@example.com', defaults={'username': 'bench'}); \
   u.set_password('bench-local-only'); u.save()"   # local-only login for k6
 
@@ -305,5 +403,14 @@ docker compose exec postgres psql -U viaggio_user -d viaggio_bench -c "VACUUM AN
 docker compose exec bench_api python /bench/nearby_latency.py centers
 docker compose exec bench_api python /bench/nearby_latency.py run
 docker compose exec bench_api python /bench/gist_planning.py
+docker compose exec bench_api python /bench/knn_probe.py
 sh bench/k6_matrix.sh
+
+# 4. Next stop (section 5): boundaries (one Nominatim request each), then the scripts
+docker compose exec -e DJANGO_SECRET_KEY="$BENCH_KEY" bench_api python manage.py load_city --name Mumbai --source nominatim
+docker compose exec -e DJANGO_SECRET_KEY="$BENCH_KEY" bench_api python manage.py load_city --name Bengaluru --source nominatim
+docker compose exec bench_api python /bench/opening_hours_coverage.py
+docker compose exec bench_api python /bench/weather_coverage.py Mumbai Bengaluru
+docker compose exec bench_api python /bench/next_stop_latency.py
+sh bench/k6_matrix.sh next
 ```

@@ -1,0 +1,5 @@
+# sh bench/k6_matrix.sh next, at commit 0e83912, 2026-12-18 19:47-19:49 UTC (01:17-01:19 IST, Saturday)
+next_dense_r2000_vus1 measured=2000 p50=20.8ms p95=33.7ms p99=86.1ms failed=0.00% run=50.9s
+next_sparse_r2000_vus1 measured=2000 p50=8.8ms p95=11.8ms p99=14.3ms failed=0.00% run=21.0s
+next_dense_r2000_vus10 measured=2000 p50=59.2ms p95=91.7ms p99=136.4ms failed=0.00% run=13.7s
+next_sparse_r2000_vus10 measured=2000 p50=26.6ms p95=35.7ms p99=44.5ms failed=0.00% run=5.9s

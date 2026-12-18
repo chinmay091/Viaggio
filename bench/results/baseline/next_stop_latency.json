@@ -1,0 +1,183 @@
+{
+  "recorded_at": "2026-12-18T19:43:16+00:00",
+  "commit": "28fe9a9",
+  "machine": {
+    "python": "3.12.16",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+    "cpus": 16,
+    "cpu": "AMD Ryzen 9 270 w/ Radeon 780M Graphics",
+    "memory_gb": 7.4
+  },
+  "method": "rank_next_stops in-process; new backend per area x clock; one warm-up pass, one measured pass",
+  "radius_m": 2000,
+  "top_n": 10,
+  "clocks": {
+    "13:00": "2026-12-19T13:00:00+05:30",
+    "21:00": "2026-12-19T21:00:00+05:30"
+  },
+  "postgres": {
+    "version": "PostgreSQL 16.4 (Debian 16.4-1.pgdg110+2)",
+    "postgis": "3.4.3",
+    "shared_buffers": "128MB",
+    "work_mem": "4MB",
+    "effective_cache_size": "4GB"
+  },
+  "cells": [
+    {
+      "area": "dense",
+      "clock": "13:00",
+      "centers": 200,
+      "total_ms": {
+        "n": 200,
+        "mean": 35.82,
+        "p50": 26.04,
+        "p95": 113.73,
+        "p99": 130.9
+      },
+      "db_ms": {
+        "n": 200,
+        "mean": 7.46,
+        "p50": 7.07,
+        "p95": 11.09,
+        "p99": 13.37
+      },
+      "python_ms": {
+        "n": 200,
+        "mean": 28.36,
+        "p50": 19.03,
+        "p95": 104.58,
+        "p99": 122.41
+      },
+      "considered": {
+        "p50": 251.5,
+        "max": 500
+      },
+      "left_out_closed": {
+        "p50": 1.0,
+        "max": 15
+      },
+      "results_returned": {
+        "p50": 10.0,
+        "min": 10
+      },
+      "centers_with_weather_or_aqi": 7
+    },
+    {
+      "area": "dense",
+      "clock": "21:00",
+      "centers": 200,
+      "total_ms": {
+        "n": 200,
+        "mean": 34.5,
+        "p50": 25.21,
+        "p95": 110.84,
+        "p99": 124.33
+      },
+      "db_ms": {
+        "n": 200,
+        "mean": 7.23,
+        "p50": 6.91,
+        "p95": 10.68,
+        "p99": 11.27
+      },
+      "python_ms": {
+        "n": 200,
+        "mean": 27.26,
+        "p50": 18.13,
+        "p95": 102.28,
+        "p99": 115.46
+      },
+      "considered": {
+        "p50": 251.5,
+        "max": 500
+      },
+      "left_out_closed": {
+        "p50": 51.0,
+        "max": 133
+      },
+      "results_returned": {
+        "p50": 10.0,
+        "min": 10
+      },
+      "centers_with_weather_or_aqi": 7
+    },
+    {
+      "area": "sparse",
+      "clock": "13:00",
+      "centers": 200,
+      "total_ms": {
+        "n": 200,
+        "mean": 5.48,
+        "p50": 5.22,
+        "p95": 7.15,
+        "p99": 8.69
+      },
+      "db_ms": {
+        "n": 200,
+        "mean": 3.08,
+        "p50": 2.97,
+        "p95": 3.84,
+        "p99": 4.39
+      },
+      "python_ms": {
+        "n": 200,
+        "mean": 2.4,
+        "p50": 2.23,
+        "p95": 3.4,
+        "p99": 4.57
+      },
+      "considered": {
+        "p50": 0.0,
+        "max": 23
+      },
+      "left_out_closed": {
+        "p50": 0.0,
+        "max": 0
+      },
+      "results_returned": {
+        "p50": 0.0,
+        "min": 0
+      },
+      "centers_with_weather_or_aqi": 0
+    },
+    {
+      "area": "sparse",
+      "clock": "21:00",
+      "centers": 200,
+      "total_ms": {
+        "n": 200,
+        "mean": 6.85,
+        "p50": 6.64,
+        "p95": 9.12,
+        "p99": 10.56
+      },
+      "db_ms": {
+        "n": 200,
+        "mean": 3.77,
+        "p50": 3.71,
+        "p95": 4.79,
+        "p99": 5.26
+      },
+      "python_ms": {
+        "n": 200,
+        "mean": 3.09,
+        "p50": 2.93,
+        "p95": 4.45,
+        "p99": 5.53
+      },
+      "considered": {
+        "p50": 0.0,
+        "max": 23
+      },
+      "left_out_closed": {
+        "p50": 0.0,
+        "max": 9
+      },
+      "results_returned": {
+        "p50": 0.0,
+        "min": 0
+      },
+      "centers_with_weather_or_aqi": 0
+    }
+  ]
+}

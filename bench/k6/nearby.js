@@ -1,8 +1,10 @@
-// Load test of GET /api/v1/places/near/ (no application cache on this endpoint).
+// Load test of GET /api/v1/places/near/, or of GET /api/v1/recommendations/next/ with
+// ENDPOINT=next (no application cache on either).
 //
 //   docker compose --profile k6 run --rm -e STRATEGY=gist -e AREA=dense -e VUS=10 k6
+//   docker compose --profile k6 run --rm -e ENDPOINT=next -e RADIUS=2000 -e AREA=dense -e VUS=10 k6
 //
-// STRATEGY: gist | h3. AREA: dense | sparse (centers from bench/results/nearby_centers.json,
+// STRATEGY (near/ only): gist | h3. AREA: dense | sparse (centers from bench/results/nearby_centers.json,
 // written by `nearby_latency.py centers`). WARMUP + REQUESTS iterations are shared by VUS
 // virtual users; iteration i queries center i mod 200. The first WARMUP requests are tagged
 // phase=warmup and left out of the results. Logs in once in setup() (login is throttled).
@@ -11,7 +13,8 @@ import { check } from 'k6';
 import exec from 'k6/execution';
 
 const BASE = __ENV.BASE_URL || 'http://bench-api:8000';
-const STRATEGY = __ENV.STRATEGY || 'gist';
+const ENDPOINT = __ENV.ENDPOINT || 'near';
+const STRATEGY = ENDPOINT === 'next' ? 'next' : (__ENV.STRATEGY || 'gist');
 const AREA = __ENV.AREA || 'dense';
 const RADIUS = parseInt(__ENV.RADIUS || '1000');
 const VUS = parseInt(__ENV.VUS || '10');
@@ -43,12 +46,13 @@ export function setup() {
 export default function (data) {
   const i = exec.scenario.iterationInTest;
   const c = centers[i % centers.length];
-  const res = http.get(
-    `${BASE}/api/v1/places/near/?lat=${c.lat}&lng=${c.lng}&radius_m=${RADIUS}&strategy=${STRATEGY}`,
-    {
-      headers: { Authorization: `Bearer ${data.token}` },
-      tags: { phase: i < WARMUP ? 'warmup' : 'measured', strategy: STRATEGY, area: AREA, name: 'near' },
-    });
+  const url = ENDPOINT === 'next'
+    ? `${BASE}/api/v1/recommendations/next/?lat=${c.lat}&lng=${c.lng}&radius_m=${RADIUS}`
+    : `${BASE}/api/v1/places/near/?lat=${c.lat}&lng=${c.lng}&radius_m=${RADIUS}&strategy=${STRATEGY}`;
+  const res = http.get(url, {
+    headers: { Authorization: `Bearer ${data.token}` },
+    tags: { phase: i < WARMUP ? 'warmup' : 'measured', strategy: STRATEGY, area: AREA, name: ENDPOINT },
+  });
   check(res, { 'status 200': (r) => r.status === 200 });
 }
 
@@ -62,7 +66,7 @@ export function handleSummary(data) {
   return {
     stdout: line,
     [`/bench/results/k6/${tag}.json`]: JSON.stringify({
-      strategy: STRATEGY, area: AREA, radius_m: RADIUS, vus: VUS, warmup: WARMUP, requests: REQUESTS,
+      endpoint: ENDPOINT, strategy: STRATEGY, area: AREA, radius_m: RADIUS, vus: VUS, warmup: WARMUP, requests: REQUESTS,
       centers: centers.length, http_req_duration_ms: d, failed_rate: failed, run_s: seconds,
       metrics: data.metrics,
     }, null, 2),
