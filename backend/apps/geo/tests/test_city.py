@@ -88,6 +88,23 @@ class TestLoadCity:
         assert kwargs["headers"]["User-Agent"].startswith("Viaggio/2.0")
         assert kwargs["params"]["polygon_geojson"] == 1
 
+    def test_nominatim_multipolygon_keeps_every_part_and_hole(self):
+        """Cities on islands come back as MultiPolygons; holes must stay holes."""
+        outer = [[72.80, 18.90], [72.90, 18.90], [72.90, 19.02], [72.80, 19.02], [72.80, 18.90]]
+        hole = [[72.83, 18.93], [72.84, 18.93], [72.84, 18.95], [72.83, 18.95], [72.83, 18.93]]
+        island = [[72.95, 18.95], [72.97, 18.95], [72.97, 18.97], [72.95, 18.97], [72.95, 18.95]]
+        hit = {**NOMINATIM_HIT, "geojson": {"type": "MultiPolygon", "coordinates": [[outer, hole], [island]]}}
+        resp = MagicMock(status_code=200)
+        resp.json.return_value = [hit]
+        session = MagicMock()
+        session.get.return_value = resp
+        with patch(f"{CMD}.requests.Session", return_value=session):
+            call_command("load_city", name="Mumbai", source="nominatim")
+        boundary = City.objects.get(name="Mumbai").boundary
+        assert boundary.valid and len(boundary) == 2
+        assert boundary.contains(Point(72.96, 18.96, srid=4326))  # the island
+        assert not boundary.contains(Point(72.835, 18.94, srid=4326))  # inside the hole
+
     def test_nominatim_retry_sleeps_at_most_per_second(self):
         bad = MagicMock(status_code=503)
         good = MagicMock(status_code=200)

@@ -87,11 +87,15 @@ def _upsert(model, rows: list[dict], key: tuple[str, ...], values: list[str]) ->
 def city_weather_cells(city: str) -> list[str]:
     """
     Derive canonical weather grid cells (H3 res7) from active places in the city (P2-D6).
+
+    With a cached boundary (``load_city``), places are picked by location, so places with
+    no ``addr:city`` tag or another spelling of the name are covered too. Without one,
+    by the city name.
     """
-    res8 = set(
-        Place.objects.filter(city=city, is_active=True, h3_index_res8__gt="")
-        .values_list("h3_index_res8", flat=True)
-    )
+    places = Place.objects.filter(is_active=True, h3_index_res8__gt="")
+    boundary = City.objects.filter(name=city).values_list("boundary", flat=True).first()
+    places = places.filter(location__within=boundary) if boundary else places.filter(city=city)
+    res8 = set(places.values_list("h3_index_res8", flat=True))
     return sorted({h3.cell_to_parent(c, 7) for c in res8})
 
 

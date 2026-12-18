@@ -80,6 +80,35 @@ class TestWeatherCellDerivation:
 
         assert city_weather_cells("Mumbai") == []
 
+    def test_a_cached_boundary_picks_places_by_location_not_by_name(self):
+        """With a boundary, untagged and differently spelled places count; tagged ones outside do not."""
+        from django.contrib.gis.geos import MultiPolygon, Polygon
+
+        from apps.geo.models import City
+
+        City.objects.create(
+            name="Mumbai",
+            slug="mumbai",
+            boundary=MultiPolygon(Polygon.from_bbox((72.80, 18.90, 72.90, 19.00)), srid=4326),
+            source="bbox",
+        )
+        inside = []
+        for name, city, lng, lat in (
+            ("Untagged", "", 72.835, 18.940),
+            ("Other spelling", "Bombay", 72.880, 18.990),
+        ):
+            p = Place.objects.create(name=name, city=city, location=Point(lng, lat, srid=4326), is_active=True)
+            p.fill_derived_fields()
+            p.save()
+            inside.append(h3.cell_to_parent(p.h3_index_res8, 7))
+        outside = Place.objects.create(
+            name="Tagged but outside", city="Mumbai", location=Point(73.856, 18.520, srid=4326), is_active=True
+        )
+        outside.fill_derived_fields()
+        outside.save()
+
+        assert city_weather_cells("Mumbai") == sorted(set(inside))
+
 
 class TestWeatherMapping:
     def test_weather_response_mapping(self, sample_weather_payload):

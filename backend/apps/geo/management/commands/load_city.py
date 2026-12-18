@@ -16,7 +16,7 @@ import time
 from typing import Optional
 
 import requests
-from django.contrib.gis.geos import MultiPolygon, Polygon
+from django.contrib.gis.geos import GEOSGeometry, MultiPolygon, Polygon
 from django.core.management.base import BaseCommand, CommandError
 from django.utils.text import slugify
 
@@ -46,9 +46,8 @@ def _boundary_from_geojson(geojson) -> MultiPolygon:
             raise CommandError(f"Unsupported GeoJSON type: {gtype!r}")
     if not isinstance(gj, dict) or gj.get("type") not in ("Polygon", "MultiPolygon"):
         raise CommandError("GeoJSON did not yield a Polygon/MultiPolygon geometry")
-    if gj["type"] == "Polygon":
-        return MultiPolygon(Polygon(gj["coordinates"][0]))
-    return MultiPolygon(Polygon(ring) for ring in gj["coordinates"])
+    geometry = GEOSGeometry(json.dumps(gj), srid=4326)  # keeps holes and every part
+    return geometry if isinstance(geometry, MultiPolygon) else MultiPolygon(geometry, srid=4326)
 
 
 def _boundary_from_bbox(bbox_str: str) -> MultiPolygon:
