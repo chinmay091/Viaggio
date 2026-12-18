@@ -5,7 +5,7 @@ Command to initiate and track place ingestion jobs via Celery (P2-F3).
 from django.core.management.base import BaseCommand, CommandError
 
 from apps.ingestion.models import IngestionJob
-from apps.ingestion.providers.overture import resolve_bbox
+from apps.ingestion.providers.base import resolve_bbox
 from apps.ingestion.tasks import run_ingestion_job
 from apps.places.models import PlaceSource
 
@@ -22,8 +22,9 @@ class Command(BaseCommand):
         parser.add_argument(
             "--provider",
             type=str,
-            default="overture",
-            help="Provider identifier (e.g. overture, swiggy, etc.)",
+            default="osm",
+            help="Provider identifier: osm (Overpass API, or --fixture with an OSM extract) "
+            "or overture (--fixture only)",
         )
         parser.add_argument("--lat", type=float, help="Center latitude (WGS84)")
         parser.add_argument("--lng", type=float, help="Center longitude (WGS84)")
@@ -106,6 +107,7 @@ class Command(BaseCommand):
             self.stdout.write(f"status:   {job.status}")
             self.stdout.write(f"created:  {job.created_records}")
             self.stdout.write(f"updated:  {job.updated_records}")
+            self.stdout.write(f"unchanged: {job.unchanged_records}")
             self.stdout.write(f"skipped:  {job.skipped_records}")
             self.stdout.write(f"errors:   {job.error_count}")
             self.stdout.write(self.style.SUCCESS(f"IngestionJob {job.pk} finished: {result}"))

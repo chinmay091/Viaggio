@@ -81,9 +81,10 @@ class WeatherData(models.Model):
             ),
         ]
         constraints = [
+            # Idempotency key of the weather job: one row per cell, hour and source.
             models.UniqueConstraint(
-                fields=["h3_index", "timestamp", "source", "is_forecast"],
-                name="uniq_geo_weather_h3_ts_src_fc",
+                fields=["h3_index", "timestamp", "source"],
+                name="uniq_geo_weather_h3_ts_src",
             ),
         ]
 
@@ -180,39 +181,39 @@ class AirQualityData(models.Model):
         help_text="US Air Quality Index (0-500; null when the cell is outside coverage)",
     )
     pm2_5 = models.DecimalField(
-        max_digits=5,
+        max_digits=8,
         decimal_places=2,
         null=True,
         blank=True,
         help_text="Fine particulate matter ≤2.5µm, µg/m³",
     )
     pm10 = models.DecimalField(
-        max_digits=5,
+        max_digits=8,
         decimal_places=2,
         null=True,
         blank=True,
         help_text="Particulate matter ≤10µm, µg/m³",
     )
     ozone = models.DecimalField(
-        max_digits=5,
+        max_digits=8,
         decimal_places=2,
         null=True,
         blank=True,
         help_text="Ground-level ozone O3, µg/m³",
     )
     nitrogen_dioxide = models.DecimalField(
-        max_digits=5,
+        max_digits=8,
         decimal_places=2,
         null=True,
         blank=True,
         help_text="Nitrogen dioxide NO2, µg/m³",
     )
     carbon_monoxide = models.DecimalField(
-        max_digits=5,
+        max_digits=8,
         decimal_places=2,
         null=True,
         blank=True,
-        help_text="Carbon monoxide CO, mg/m³",
+        help_text="Carbon monoxide CO, µg/m³ (Open-Meteo unit; urban values exceed 1,000)",
     )
     source = models.CharField(
         max_length=50,

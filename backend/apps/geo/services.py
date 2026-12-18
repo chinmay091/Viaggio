@@ -8,12 +8,15 @@ from typing import Optional
 
 import h3
 import requests
+from django.db import connection, transaction
 from django.utils import timezone
 
+from apps.common.http import retrying_session
 from apps.geo.models import AirQualityData, City, WeatherData
 from apps.places.models import Place
 
 OPEN_METEO_FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
+HTTP_TIMEOUT_S = 30
 WEATHER_RETENTION_DAYS = 14
 METRIC_UPDATE_FIELDS = [
     "temperature_c",
@@ -23,6 +26,62 @@ METRIC_UPDATE_FIELDS = [
     "wind_speed_kmh",
     "weather_code",
 ]
+# One row per (cell, hour, source). is_forecast is a value, not part of the key:
+# it flips when the hour passes, and keying on it stored a second row per hour.
+WEATHER_KEY = ("h3_index", "timestamp", "source")
+WEATHER_VALUE_FIELDS = METRIC_UPDATE_FIELDS + ["is_forecast"]
+UPSERT_CHUNK = 500
+
+
+class PartialResponseError(ValueError):
+    """The provider answered, but with fewer locations or hours than requested."""
+
+
+def _locations(data: dict | list, batch: list, url: str) -> list[dict]:
+    """Per-location payloads, in request order; refuses a response missing locations."""
+    locations = data if isinstance(data, list) else [data]
+    if len(locations) != len(batch):
+        raise PartialResponseError(
+            f"{url} returned {len(locations)} location(s) for {len(batch)} requested"
+        )
+    return locations
+
+
+def _upsert(model, rows: list[dict], key: tuple[str, ...], values: list[str]) -> tuple[int, int]:
+    """
+    INSERT .. ON CONFLICT (key) DO UPDATE .. WHERE the values differ.
+
+    Returns (inserted, updated). A row whose values are identical is not
+    rewritten (no new tuple version), so an identical re-run writes nothing.
+    Rows are sorted by key so two overlapping runs lock rows in the same order.
+    """
+    table = model._meta.db_table
+    columns = list(key) + values + ["fetched_at"]
+    now = timezone.now()
+    rows = sorted(rows, key=lambda r: tuple(r[k] for k in key))
+    set_clause = ", ".join(f"{c} = EXCLUDED.{c}" for c in values + ["fetched_at"])
+    changed = "({}) IS DISTINCT FROM ({})".format(
+        ", ".join(f"t.{c}" for c in values), ", ".join(f"EXCLUDED.{c}" for c in values)
+    )
+    row_sql = "(" + ", ".join(["%s"] * len(columns)) + ")"
+    inserted = updated = 0
+    with connection.cursor() as cursor:
+        for start in range(0, len(rows), UPSERT_CHUNK):
+            chunk = rows[start:start + UPSERT_CHUNK]
+            params = [
+                now if c == "fetched_at" else row[c] for row in chunk for c in columns
+            ]
+            cursor.execute(
+                f"INSERT INTO {table} AS t ({', '.join(columns)}) "
+                f"VALUES {', '.join([row_sql] * len(chunk))} "
+                f"ON CONFLICT ({', '.join(key)}) DO UPDATE SET {set_clause} "
+                f"WHERE {changed} RETURNING (xmax = 0)",
+                params,
+            )
+            written = [r[0] for r in cursor.fetchall()]
+            inserted += sum(1 for r in written if r)
+            updated += sum(1 for r in written if not r)
+    return inserted, updated
 
 
 def city_weather_cells(city: str) -> list[str]:
@@ -69,6 +128,8 @@ def _map_weather_response(
         wind_speeds = hourly.get("wind_speed_10m") or []
 
         num_entries = len(times)
+        if any(len(series) != num_entries for series in (temps, humidities, precip_probs, precips, weather_codes, wind_speeds)):
+            raise PartialResponseError(f"weather for {cell}: hourly arrays shorter than {num_entries} hours")
         for i in range(num_entries):
             # If any metric is None, skip row (P2-F4: never store NULL metrics)
             t = temps[i] if i < len(temps) else None
@@ -114,10 +175,13 @@ def fetch_weather_for_city(
 ) -> dict:
     """
     Fetch and store weather forecast for city's H3 res7 cells.
-    Idempotent upsert via unique constraint, and prunes records > 14 days old.
+
+    Every request must succeed (with retries) before anything is written; then
+    the upsert on (h3_index, timestamp, source) and the 14-day prune commit in
+    one transaction. A failed run writes nothing; the next run catches up.
     """
     now = now or timezone.now()
-    session = session or requests.Session()
+    session = session or retrying_session()
     cells = city_weather_cells(city)
     if not cells:
         return {"cells": 0, "rows": 0, "upserted": 0, "pruned": 0}
@@ -136,29 +200,26 @@ def fetch_weather_for_city(
             "forecast_days": forecast_days,
             "timezone": "UTC",
         }
-        resp = session.get(OPEN_METEO_FORECAST_URL, params=params, timeout=30)
+        resp = session.get(OPEN_METEO_FORECAST_URL, params=params, timeout=HTTP_TIMEOUT_S)
         resp.raise_for_status()
-        mapped = _map_weather_response(resp.json(), batch, now)
-        all_rows.extend(mapped)
+        data = resp.json()
+        _locations(data, batch, OPEN_METEO_FORECAST_URL)
+        all_rows.extend(_map_weather_response(data, batch, now))
 
-    created = 0
-    if all_rows:
-        WeatherData.objects.bulk_create(
-            all_rows,
-            batch_size=500,
-            update_conflicts=True,
-            update_fields=METRIC_UPDATE_FIELDS,
-            unique_fields=["h3_index", "timestamp", "source", "is_forecast"],
-        )
-        created = len(all_rows)
-
+    fields = list(WEATHER_KEY) + WEATHER_VALUE_FIELDS
+    rows = [{f: getattr(row, f) for f in fields} for row in all_rows]
     cutoff = now - timedelta(days=WEATHER_RETENTION_DAYS)
-    pruned = WeatherData.objects.filter(timestamp__lt=cutoff).delete()[0]
+    with transaction.atomic():
+        inserted, updated = _upsert(WeatherData, rows, WEATHER_KEY, WEATHER_VALUE_FIELDS)
+        pruned = WeatherData.objects.filter(timestamp__lt=cutoff).delete()[0]
 
     return {
         "cells": len(cells),
-        "rows": len(all_rows),
-        "upserted": created,
+        "rows": len(rows),
+        "upserted": len(rows),
+        "inserted": inserted,
+        "updated": updated,
+        "unchanged": len(rows) - inserted - updated,
         "pruned": pruned,
     }
 
@@ -182,18 +243,18 @@ AQ_VARIABLES = {
     "carbon_monoxide": "carbon_monoxide",
 }
 AQ_UPDATE_FIELDS = list(AQ_VARIABLES.values())
+AQ_KEY = ("h3_index", "timestamp", "source")
 
 
-def _merge_aq_into(merged, batch, loc_data, var):
-    """Merge one variable's hourly arrays into merged[cell][time_str][field]."""
+def _merge_aq_into(merged, cell, loc_data, var):
+    """Merge one location's hourly series for ``var`` into merged[cell][time_str][field]."""
     times = (loc_data.get("hourly") or {}).get("time") or []
     series = (loc_data.get("hourly") or {}).get(var) or []
-    for loc_idx, (_, _, cell) in enumerate(batch):
-        per_cell = merged.setdefault(cell, {})
-        for i, t in enumerate(times):
-            per_cell.setdefault(t, {})[AQ_VARIABLES[var]] = (
-                series[i] if i < len(series) else None
-            )
+    if len(series) != len(times):
+        raise PartialResponseError(f"{var} for {cell}: {len(series)} values for {len(times)} hours")
+    per_cell = merged.setdefault(cell, {})
+    for t, value in zip(times, series):
+        per_cell.setdefault(t, {})[AQ_VARIABLES[var]] = value
 
 
 def fetch_air_quality_for_city(
@@ -206,11 +267,12 @@ def fetch_air_quality_for_city(
     Fetch and store hourly air quality for the city's H3 res7 cells.
     One request per AQ variable per 500-point batch (combined set returns 400);
     responses are merged per cell/timestamp. Rows where every pollutant is NULL
-    (cell outside model coverage) are dropped. Idempotent upsert via the
-    (h3_index, timestamp, source) unique constraint; prunes > 14 days old.
+    (cell outside model coverage) are dropped. Every request must succeed
+    before anything is written; the upsert on (h3_index, timestamp, source)
+    and the 14-day prune then commit in one transaction.
     """
     now = now or timezone.now()
-    session = session or requests.Session()
+    session = session or retrying_session()
     cells = city_weather_cells(city)
     if not cells:
         return {"cells": 0, "rows": 0, "upserted": 0, "pruned": 0}
@@ -230,14 +292,11 @@ def fetch_air_quality_for_city(
                 "forecast_days": forecast_days,
                 "timezone": "UTC",
             }
-            resp = session.get(OPEN_METEO_AQ_URL, params=params, timeout=30)
+            resp = session.get(OPEN_METEO_AQ_URL, params=params, timeout=HTTP_TIMEOUT_S)
             resp.raise_for_status()
-            data = resp.json()
-            locations_data = data if isinstance(data, list) else [data]
-            for loc_idx, loc_data in enumerate(locations_data):
-                if loc_idx >= len(batch):
-                    break
-                _merge_aq_into(merged, batch, loc_data, var)
+            locations = _locations(resp.json(), batch, OPEN_METEO_AQ_URL)
+            for (_, _, cell), loc_data in zip(batch, locations):
+                _merge_aq_into(merged, cell, loc_data, var)
 
     rows = []
     for cell, per_time in merged.items():
@@ -247,30 +306,23 @@ def fetch_air_quality_for_city(
             dt = datetime.fromisoformat(t)
             if dt.tzinfo is None:
                 dt = dt.replace(tzinfo=dt_timezone.utc)
-            row = AirQualityData(h3_index=cell, timestamp=dt, source="open_meteo_aq")
-            for field, val in values.items():
-                if val is not None:
-                    setattr(row, field, val)
+            row = {"h3_index": cell, "timestamp": dt, "source": "open_meteo_aq"}
+            for field in AQ_UPDATE_FIELDS:
+                row[field] = values.get(field)
             rows.append(row)
 
-    created = 0
-    if rows:
-        AirQualityData.objects.bulk_create(
-            rows,
-            batch_size=500,
-            update_conflicts=True,
-            update_fields=AQ_UPDATE_FIELDS,
-            unique_fields=["h3_index", "timestamp", "source"],
-        )
-        created = len(rows)
-
     cutoff = now - timedelta(days=AQ_RETENTION_DAYS)
-    pruned = AirQualityData.objects.filter(timestamp__lt=cutoff).delete()[0]
+    with transaction.atomic():
+        inserted, updated = _upsert(AirQualityData, rows, AQ_KEY, AQ_UPDATE_FIELDS)
+        pruned = AirQualityData.objects.filter(timestamp__lt=cutoff).delete()[0]
 
     return {
         "cells": len(cells),
         "rows": len(rows),
-        "upserted": created,
+        "upserted": len(rows),
+        "inserted": inserted,
+        "updated": updated,
+        "unchanged": len(rows) - inserted - updated,
         "pruned": pruned,
     }
 

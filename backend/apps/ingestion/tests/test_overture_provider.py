@@ -63,36 +63,12 @@ class TestOvertureProviderUnit:
         assert len(features) > 0
         assert errors == 0
 
-    def test_retry_isolation(self):
-        """Mocked requests.Session.get: retry recovers on temporary failure, records error on 3x fail."""
-        mock_session = MagicMock()
+    def test_live_mode_fails_fast(self):
+        """Overture has no HTTP API: a bbox region is refused with an explanation, no request made."""
+        from django.core.management.base import CommandError
 
-        # Tile 1: fails once, succeeds on retry
-        # Tile 2: fails 3 times
-        fail_resp = requests.RequestException("Network timeout")
-        success_resp = MagicMock()
-        success_resp.json.return_value = {
-            "features": [{"id": "poi.recov.1", "geometry": {"type": "Point", "coordinates": [72.81, 18.91]}, "properties": {"name": "Recovered Place"}}]
-        }
-
-        # For a 2-tile bbox:
-        # Tile 1: fail, success
-        # Tile 2: fail, fail, fail
-        mock_session.get.side_effect = [
-            fail_resp,
-            success_resp,
-            fail_resp,
-            fail_resp,
-            fail_resp,
-        ]
-
-        provider = OvertureProvider(session=mock_session)
-        # 2 tiles: (0, 0, 0.05, 0.10) -> 2 tiles in lat
-        with patch("time.sleep", return_value=None):
-            features, fetch_errors = provider.fetch(Region(bbox=(0.0, 0.0, 0.05, 0.10)))
-
-        assert fetch_errors == 1
-        assert "poi.recov.1" in features
+        with pytest.raises(CommandError, match="no HTTP API"):
+            OvertureProvider().fetch(Region(bbox=(72.80, 18.90, 72.85, 18.95)))
 
 
 @pytest.mark.django_db
@@ -118,7 +94,7 @@ class TestOvertureProviderUpsert:
             assert place.normalized_name != ""
 
     def test_upsert_idempotency(self):
-        """Re-running the same fixture creates 0, updates 4, preserves slugs, and bumps last_synced_at."""
+        """Re-running the same fixture creates 0 and writes nothing: all 4 unchanged, slugs and sync times kept."""
         provider = OvertureProvider()
         region = Region(fixture_path=FIXTURE_PATH, city="Mumbai")
         features, _ = provider.fetch(region)
@@ -130,14 +106,24 @@ class TestOvertureProviderUpsert:
 
         res2 = provider.upsert(region, features)
         assert res2.created == 0
-        assert res2.updated == 4
+        assert res2.updated == 0
+        assert res2.unchanged == 4
         assert Place.objects.count() == 4
 
         for source in PlaceSource.objects.all():
-            assert source.last_synced_at >= first_sync[source.provider_id]
+            assert source.last_synced_at == first_sync[source.provider_id]
 
         for place in Place.objects.all():
             assert place.slug == first_slugs[place.id]
+
+        # A changed feature is written again and gets a new sync time.
+        fid = sorted(features)[0]
+        features[fid] = {**features[fid], "properties": {**features[fid]["properties"], "name": "Renamed"}}
+        res3 = provider.upsert(region, features)
+        assert (res3.created, res3.updated, res3.unchanged) == (0, 1, 3)
+        source = PlaceSource.objects.get(provider_id=fid)
+        assert source.place.name == "Renamed"
+        assert source.last_synced_at > first_sync[fid]
 
     def test_enrichment_fields_not_clobbered(self):
         """Pre-set rating, photos, and metadata survive an upsert update."""

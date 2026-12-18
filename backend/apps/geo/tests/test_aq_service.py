@@ -152,8 +152,16 @@ class TestFetchAirQuality:
     def test_batching_multiple_cells(self):
         """600 cells -> 2 batches, 2 requests per variable (14 total)."""
         fake_cells = [f"{CELL}_{i}" for i in range(600)]
-        payloads = {var: [] for var in AQ_VARIABLES}
-        session = make_session(payloads)
+
+        def _get(url, params=None, timeout=None):
+            resp = MagicMock()
+            resp.json.return_value = [aq_payload(params["hourly"], [None, None])] * len(
+                params["latitude"].split(",")
+            )
+            return resp
+
+        session = MagicMock()
+        session.get.side_effect = _get
         with patch("apps.geo.services.city_weather_cells", return_value=fake_cells):
             with patch("h3.cell_to_latlng", return_value=(18.94, 72.83)):
                 res = fetch_air_quality_for_city("Mumbai", hours_ahead=24, session=session)
@@ -201,7 +209,7 @@ def make_session_48(empty: bool = False) -> MagicMock:
         var = params["hourly"]
         n = len(params["latitude"].split(","))
         if empty:
-            values = []
+            values = [None] * 48  # outside model coverage: every hour null
         elif var == "us_aqi":
             values = [(i * 7 + 3) % 100 for i in range(48)]
         else:

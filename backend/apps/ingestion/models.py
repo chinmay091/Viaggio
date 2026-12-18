@@ -56,6 +56,9 @@ class IngestionJob(AuditModel):
     processed_records = models.IntegerField(default=0, help_text="Total records processed so far")
     created_records = models.IntegerField(default=0, help_text="New records created")
     updated_records = models.IntegerField(default=0, help_text="Existing records updated")
+    unchanged_records = models.IntegerField(
+        default=0, help_text="Existing records whose data was identical (not written)"
+    )
     skipped_records = models.IntegerField(default=0, help_text="Records skipped (unnamed, invalid, etc.)")
     error_count = models.IntegerField(default=0, help_text="Number of errors encountered")
     started_at = models.DateTimeField(null=True, blank=True, help_text="When execution started")
@@ -97,6 +100,7 @@ class IngestionJob(AuditModel):
             processed_records=0,
             created_records=0,
             updated_records=0,
+            unchanged_records=0,
             skipped_records=0,
             error_count=0,
             completed_at=None,

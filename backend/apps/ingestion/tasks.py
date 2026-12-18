@@ -12,7 +12,7 @@ from django.utils import timezone
 from apps.ingestion.models import IngestionJob
 from apps.ingestion.providers import PROVIDERS
 from apps.ingestion.providers.base import Region
-from apps.ingestion.providers.overture import resolve_bbox
+from apps.ingestion.providers.base import resolve_bbox
 
 
 def parse_region(region_str: str) -> Region:
@@ -94,12 +94,13 @@ def run_ingestion_job(self, job_id: str):
         job.total_records = len(features)
         job.save(update_fields=["total_records"])
 
-        def on_batch(c: int, u: int, s: int):
+        def on_batch(c: int, u: int, s: int, n: int):
             IngestionJob.objects.filter(pk=job.pk).update(
-                processed_records=F("processed_records") + (c + u + s),
+                processed_records=F("processed_records") + (c + u + s + n),
                 created_records=F("created_records") + c,
                 updated_records=F("updated_records") + u,
                 skipped_records=F("skipped_records") + s,
+                unchanged_records=F("unchanged_records") + n,
             )
 
         result = provider.upsert(

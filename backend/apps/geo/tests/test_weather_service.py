@@ -248,9 +248,7 @@ class TestWeatherServiceExecution:
         # Mock city_weather_cells to return 600 cells
         fake_cells = [f"87608b032ffffff_{i}" for i in range(600)]
 
-        mock_session = MagicMock()
-        mock_resp = MagicMock()
-        mock_resp.json.return_value = {
+        empty_location = {
             "hourly": {
                 "time": [],
                 "temperature_2m": [],
@@ -261,7 +259,14 @@ class TestWeatherServiceExecution:
                 "wind_speed_10m": [],
             }
         }
-        mock_session.get.return_value = mock_resp
+
+        def _get(url, params=None, timeout=None):
+            resp = MagicMock()
+            resp.json.return_value = [empty_location] * len(params["latitude"].split(","))
+            return resp
+
+        mock_session = MagicMock()
+        mock_session.get.side_effect = _get
 
         with patch("apps.geo.services.city_weather_cells", return_value=fake_cells):
             with patch("h3.cell_to_latlng", return_value=(18.94, 72.83)):

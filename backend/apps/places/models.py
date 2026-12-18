@@ -259,8 +259,10 @@ class PlaceSource(AuditModel):
     FOURSQUARE = "FOURSQUARE"
     GOOGLE = "GOOGLE"
     SWIGGY = "SWIGGY"
+    OSM = "OSM"
     PROVIDERS = (
         (OVERTURE, "Overture Maps"),
+        (OSM, "OpenStreetMap"),
         (FOURSQUARE, "Foursquare"),
         (GOOGLE, "Google Places"),
         (SWIGGY, "Swiggy"),

@@ -8,16 +8,17 @@ Prefer ``ingest_places`` (records an IngestionJob); kept for Phase-1 compatibili
 from django.core.management.base import BaseCommand
 
 from apps.ingestion.providers.base import Region
-from apps.ingestion.providers.overture import OvertureProvider, resolve_bbox
+from apps.ingestion.providers.base import resolve_bbox
+from apps.ingestion.providers.overture import OvertureProvider
 
 
 class Command(BaseCommand):
-    """Seed canonical places from Overture Maps (live API or offline fixture)."""
+    """Seed canonical places from an Overture-style GeoJSON fixture."""
 
     help = (
-        "Upsert places from Overture Maps v0 (data=poi). Source is --fixture "
-        "(offline GeoJSON) or the live API addressed by --bbox / --lat+--lng+--radius-km. "
-        "Prefer ingest_places (records an IngestionJob); kept for Phase-1 compatibility."
+        "Upsert places from an Overture-style GeoJSON --fixture. Overture has no "
+        "HTTP API, so --bbox / --lat+--lng+--radius-km fail with an explanation. "
+        "Prefer ingest_places --provider osm (records an IngestionJob); kept for Phase-1 compatibility."
     )
 
     def add_arguments(self, parser):

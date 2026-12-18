@@ -35,5 +35,8 @@ class Command(BaseCommand):
         self.stdout.write(f"cells:    {result['cells']}")
         self.stdout.write(f"rows:     {result['rows']}")
         self.stdout.write(f"upserted: {result['upserted']}")
+        self.stdout.write(
+            f"inserted: {result['inserted']}  updated: {result['updated']}  unchanged: {result['unchanged']}"
+        )
         self.stdout.write(f"pruned:   {result['pruned']}")
         self.stdout.write(self.style.SUCCESS("fetch_air_quality done"))

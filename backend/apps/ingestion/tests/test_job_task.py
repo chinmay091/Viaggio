@@ -7,6 +7,7 @@ import threading
 from unittest.mock import MagicMock, patch
 import pytest
 from django.core.management import call_command
+from django.db import connections
 from celery.exceptions import Retry
 
 from apps.ingestion.models import IngestionJob
@@ -228,15 +229,15 @@ class TestJobTaskExecution:
         error_log with its bbox (plan test #4).
         """
         job = IngestionJob.objects.create(
-            provider=PlaceSource.OVERTURE,
-            region="bbox:72.80,18.90,72.90,19.00|city:Mumbai",
+            provider=PlaceSource.OSM,
+            region="bbox:72.70,18.90,72.90,19.10|city:Mumbai",
             status="pending",
         )
 
         import requests as _requests
 
         with patch("time.sleep"), patch.object(
-            _requests.Session, "get", side_effect=_requests.RequestException("network down")
+            _requests.Session, "post", side_effect=_requests.RequestException("network down")
         ):
             result = run_ingestion_job(str(job.pk))
 
@@ -244,7 +245,7 @@ class TestJobTaskExecution:
         job.refresh_from_db()
         assert job.status == "completed"
         assert job.created_records == 0
-        # 0.05 deg tiles over a 0.05x0.05 bbox -> 4 tiles, all failed
+        # 0.1 deg OSM tiles over a 0.2x0.2 bbox -> 4 tiles, all failed
         assert job.error_count == 4
         assert len(job.error_log) == 4
         assert all(e["where"].startswith("tile ") for e in job.error_log)
@@ -298,6 +299,8 @@ class TestJobTaskExecution:
                 outcomes.append(run_ingestion_job(str(job.pk)))
             except Exception as exc:  # pragma: no cover - test harness
                 outcomes.append(exc)
+            finally:
+                connections.close_all()  # let the test DB be dropped at teardown
 
         threads = [threading.Thread(target=worker) for _ in range(2)]
         for t in threads:

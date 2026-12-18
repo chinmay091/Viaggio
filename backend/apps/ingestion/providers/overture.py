@@ -1,33 +1,35 @@
 """
 Overture Maps data provider (P2-F2).
 
-Extracted from seed_places.py with added per-tile retry isolation (3 attempts, backoff 2s/10s),
-idempotent bulk upsert, and offline fixture support.
+Fixture mode only. Overture publishes its data as GeoParquet files on S3 and
+Azure; there is no HTTP API to query by bbox (the ``api.overturemaps.org``
+endpoint this provider used to call does not exist). Live place data comes
+from the OSM provider (``apps.ingestion.providers.osm``). This provider still
+maps Overture-shaped GeoJSON (``--fixture``) through the shared upsert.
 """
 
 import json
-import math
-import time
 from pathlib import Path
 from typing import Callable, Optional
 
-import requests
 from django.conf import settings
 from django.contrib.gis.geos import Point
 from django.core.management.base import CommandError
 
-from apps.ingestion.providers.base import PlaceProvider, Region
+from apps.ingestion.providers.base import (  # noqa: F401  (re-exported for callers)
+    PlaceProvider,
+    Region,
+    _bbox_from_center,
+    _tile_bbox,
+    resolve_bbox,
+)
 from apps.places.models import Place, PlaceSource
 
-# --- Pinned Overture v0 baseline -------------------------------------------
-OVERTURE_DATA_URL = "https://api.overturemaps.org/v0/data"
-PER_TILE_LIMIT = 1000        # max features per tile request (API cap)
-HTTP_TIMEOUT_S = 30
-
-# --- Pipeline constants -----------------------------------------------------
-TILE_DEG = 0.05              # grid cell size for bbox tiling
 BATCH_SIZE = 500             # bulk_create / bulk_update batch size
-M_PER_DEG_LAT = 111_320.0    # planar approx: meters per degree latitude
+NO_LIVE_API = (
+    "Overture Maps has no HTTP API (it publishes GeoParquet files), so only "
+    "--fixture works for this provider. Use --provider osm for live data."
+)
 
 # Overture label -> canonical Place.category (Phase-1 plan F5 table).
 CATEGORY_MAP = {
@@ -107,32 +109,6 @@ def _point_from_geometry(geometry: Optional[dict]) -> Optional[Point]:
     return Point(lng, lat, srid=4326)
 
 
-def _bbox_from_center(lat: float, lng: float, radius_km: float) -> tuple[float, float, float, float]:
-    """(west, south, east, north) around a center for a radius, planar approx."""
-    radius_m = radius_km * 1000.0
-    dlat = radius_m / M_PER_DEG_LAT
-    dlng = radius_m / (M_PER_DEG_LAT * max(math.cos(math.radians(lat)), 0.01))
-    return (round(lng - dlng, 6), round(lat - dlat, 6),
-            round(lng + dlng, 6), round(lat + dlat, 6))
-
-
-def _tile_bbox(west: float, south: float, east: float, north: float) -> list[tuple[float, float, float, float]]:
-    """Split a bbox into ~0.05° grid cells (each fetch stays ≤1000 features)."""
-    cells = []
-    eps = 1e-9  # guard against float drift (e.g. 72.80 + 0.05 + 0.05 < 72.90)
-    lon = west
-    while lon < east - eps:
-        cell_east = min(lon + TILE_DEG, east)
-        lat = south
-        while lat < north - eps:
-            cell_north = min(lat + TILE_DEG, north)
-            cells.append((round(lon, 6), round(lat, 6),
-                          round(cell_east, 6), round(cell_north, 6)))
-            lat = cell_north
-        lon = cell_east
-    return cells
-
-
 def _load_fixture(path_str: str) -> dict[str, dict]:
     """Offline mode: read an Overture-style GeoJSON file (FeatureCollection or list)."""
     path = Path(path_str)
@@ -157,35 +133,9 @@ def _load_fixture(path_str: str) -> dict[str, dict]:
     return out
 
 
-def resolve_bbox(
-    bbox_str: Optional[str] = None,
-    lat: Optional[float] = None,
-    lng: Optional[float] = None,
-    radius_km: Optional[float] = None,
-) -> tuple[float, float, float, float]:
-    """Shared validator / resolver for bbox and center+radius coordinates."""
-    if bbox_str:
-        try:
-            west, south, east, north = (float(part) for part in bbox_str.split(","))
-        except ValueError:
-            raise CommandError("--bbox must be west,south,east,north")
-        if not (west < east and south < north):
-            raise CommandError("--bbox must satisfy west<east and south<north")
-        if not (-180.0 <= west <= 180.0 and -180.0 <= east <= 180.0
-                and -90.0 <= south <= 90.0 and -90.0 <= north <= 90.0):
-            raise CommandError("--bbox values out of WGS84 range")
-        return (west, south, east, north)
-    if lat is not None and lng is not None and radius_km is not None:
-        return _bbox_from_center(lat, lng, radius_km)
-    raise CommandError("provide --fixture, or --bbox, or --lat+--lng+--radius-km")
-
-
 class OvertureProvider(PlaceProvider):
     PROVIDER = PlaceSource.OVERTURE
     BATCH_SIZE = BATCH_SIZE
-
-    def __init__(self, session: Optional[requests.Session] = None):
-        self.session = session or requests.Session()
 
     def fetch(
         self,
@@ -193,58 +143,12 @@ class OvertureProvider(PlaceProvider):
         log: Callable = print,
         on_error: Optional[Callable[[dict], None]] = None,
     ) -> tuple[dict[str, dict], int]:
-        """
-        Fetch Overture features from fixture or live API.
-        Per-tile retry: 3 attempts with 2s / 10s backoff; on error, records failure
-        (via ``on_error``) and continues with the remaining tiles.
-        """
-        if region.fixture_path:
-            # Fixture load failures (missing file, bad shape) raise CommandError /
-            # ValueError -> structural job failure in the task, not silent empty runs.
-            features = _load_fixture(region.fixture_path)
-            return features, 0
-
-        if not region.bbox:
-            raise CommandError("Region must specify either fixture_path or bbox")
-
-        bboxes = _tile_bbox(*region.bbox)
-        log(f"fetching {len(bboxes)} tile(s) from Overture v0 bbox={region.bbox} ...")
-        features: dict[str, dict] = {}
-        fetch_errors = 0
-
-        retry_backoffs = [2.0, 10.0]
-
-        for (w, s, e, n) in bboxes:
-            params = {"bbox": f"{w},{s},{e},{n}", "data": "poi", "limit": PER_TILE_LIMIT}
-            success = False
-
-            for attempt in range(3):
-                try:
-                    resp = self.session.get(OVERTURE_DATA_URL, params=params, timeout=HTTP_TIMEOUT_S)
-                    resp.raise_for_status()
-                    collection = resp.json()
-                    success = True
-                    for feature in collection.get("features") or []:
-                        if not isinstance(feature, dict):
-                            continue
-                        fid = feature.get("id")
-                        if not fid or fid in features:
-                            continue
-                        features[fid] = feature
-                    break
-                except (requests.RequestException, ValueError) as exc:
-                    if attempt < 2:
-                        backoff = retry_backoffs[attempt]
-                        time.sleep(backoff)
-                    else:
-                        fetch_errors += 1
-                        log(f"  ! tile {w},{s},{e},{n} failed after 3 attempts: {exc}")
-                        if on_error:
-                            on_error(
-                                {"where": f"tile {w},{s},{e},{n}", "error": str(exc)}
-                            )
-
-        return features, fetch_errors
+        """Load features from an Overture-style GeoJSON fixture (the only mode)."""
+        if not region.fixture_path:
+            raise CommandError(NO_LIVE_API)
+        # Fixture load failures (missing file, bad shape) raise CommandError /
+        # ValueError -> structural job failure in the task, not silent empty runs.
+        return _load_fixture(region.fixture_path), 0
 
     def apply(self, place: Place, feature: dict, city_fallback: str) -> None:
         """Map Overture properties onto a Place instance."""

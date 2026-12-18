@@ -1,0 +1,102 @@
+{
+ "version": 0.6,
+ "generator": "hand-written test fixture (Overpass JSON format)",
+ "osm3s": {
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+ },
+ "elements": [
+  {
+   "type": "node",
+   "id": 1001,
+   "lat": 18.922,
+   "lon": 72.8347,
+   "tags": {
+    "name": "Cafe Mondegar",
+    "amenity": "cafe",
+    "cuisine": "coffee_shop;indian",
+    "addr:housenumber": "5",
+    "addr:street": "Colaba Causeway",
+    "addr:city": "Mumbai",
+    "phone": "+91 22 2202 6526;+91 98200 00000",
+    "website": "https://example.org/mondegar",
+    "opening_hours": "Mo-Su 08:00-23:30"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1002,
+   "lat": 18.9256,
+   "lon": 72.8242,
+   "tags": {
+    "name": "Leopold Cafe",
+    "amenity": "restaurant",
+    "cuisine": "indian;continental"
+   }
+  },
+  {
+   "type": "way",
+   "id": 2001,
+   "center": {
+    "lat": 18.9217,
+    "lon": 72.833
+   },
+   "bounds": {},
+   "tags": {
+    "name": "The Taj Mahal Palace",
+    "tourism": "hotel",
+    "website": "www.no-scheme.example"
+   }
+  },
+  {
+   "type": "relation",
+   "id": 3001,
+   "center": {
+    "lat": 18.9067,
+    "lon": 72.8147
+   },
+   "tags": {
+    "name": "Chhatrapati Shivaji Maharaj Vastu Sangrahalaya Chhatrapati Shivaji Maharaj Vastu Sangrahalaya Chhatrapati Shivaji Maharaj Vastu Sangrahalaya Chhatrapati Shivaji Maharaj Vastu Sangrahalaya Chhatrapati Shivaji Maharaj Vastu Sangrahalaya Chhatrapati Shivaji Maharaj Vastu Sangrahalaya Chhatrapati Shivaji Maharaj Vastu Sangrahalaya ",
+    "tourism": "museum",
+    "historic": "building"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1003,
+   "lat": 18.93,
+   "lon": 72.833,
+   "tags": {
+    "name": "Fabindia",
+    "shop": "clothes",
+    "addr:full": "Jeroo Building, Kala Ghoda"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1004,
+   "lat": 18.931,
+   "lon": 72.834,
+   "tags": {
+    "amenity": "bench"
+   }
+  },
+  {
+   "type": "way",
+   "id": 2002,
+   "tags": {
+    "name": "No Center Mall",
+    "shop": "mall"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1001,
+   "lat": 18.922,
+   "lon": 72.8347,
+   "tags": {
+    "name": "Cafe Mondegar (duplicate element)",
+    "amenity": "cafe"
+   }
+  }
+ ]
+}
