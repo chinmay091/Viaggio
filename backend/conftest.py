@@ -2,6 +2,8 @@
 import pytest
 from rest_framework.test import APIClient
 
+from apps.common.testing import ScriptedServer
+
 
 @pytest.fixture
 def api_client():
@@ -15,3 +17,11 @@ def user(db):
     from apps.accounts.factories import UserFactory
 
     return UserFactory()
+
+
+@pytest.fixture
+def scripted_server():
+    """A ScriptedServer on 127.0.0.1, shut down after the test."""
+    server = ScriptedServer()
+    yield server
+    server.close()

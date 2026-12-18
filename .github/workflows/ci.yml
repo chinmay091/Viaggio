@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start PostGIS and Redis (README quick start)
+        run: |
+          cp .env.example .env
+          docker compose build web
+          docker compose up -d --wait postgres redis
+
+      - name: Check for missing migrations
+        run: docker compose run --rm --no-deps web python manage.py makemigrations --check --dry-run
+
+      - name: Run tests against PostGIS
+        run: docker compose run --rm --no-deps web python -m pytest -q
