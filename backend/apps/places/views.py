@@ -5,12 +5,20 @@ All three GET endpoints are JWT-protected (locked decision D4). Spatial
 queries run on PostGIS geography: ``location__dwithin`` uses the GiST index
 and ``Distance("location", center)`` returns meters, so results come back in
 true nearest-first order.
+
+``near/`` also accepts ``strategy=h3`` to find candidates through the H3 cell
+columns instead of the GiST index. It exists to compare the two (BENCHMARKS.md);
+``gist`` is the default.
 """
 
+import math
+import time
 import uuid as uuid_lib
 
+import h3
 from django.contrib.gis.db.models.functions import Distance
 from django.contrib.gis.geos import Point
+from django.contrib.gis.measure import D
 from django.http import Http404
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -18,6 +26,7 @@ from rest_framework import generics
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 
+from .metrics import NEAR_SECONDS
 from .models import Place
 from .serializers import PlaceDetailSerializer, PlaceListSerializer
 
@@ -40,6 +49,16 @@ RADIUS_PARAM = OpenApiParameter(
 CATEGORY_PARAM = OpenApiParameter(
     "category", OpenApiTypes.STR, location=OpenApiParameter.QUERY,
     description="Exact category filter, e.g. 'restaurant', 'cafe', 'hotel'",
+)
+STRATEGIES = ("gist", "h3")
+H3_RES9_MAX_RADIUS_M = 1000  # above this, cover the circle with res-8 cells (fewer of them)
+STRATEGY_PARAM = OpenApiParameter(
+    "strategy", OpenApiTypes.STR, location=OpenApiParameter.QUERY, enum=STRATEGIES,
+    description=(
+        "How candidates are found. gist (default): ST_DWithin on the GiST index. "
+        "h3: the H3 cells covering the circle (B-tree on h3_index_res8/res9), then "
+        "an exact distance check. Same results; kept for benchmarking."
+    ),
 )
 Q_PARAM = OpenApiParameter(
     "q", OpenApiTypes.STR, location=OpenApiParameter.QUERY,
@@ -90,14 +109,41 @@ def _radius_from_params(params):
     return max(MIN_RADIUS_M, min(MAX_RADIUS_M, radius))
 
 
-def _spatial_queryset(anchor, radius_m, params, exclude_pk=None):
+def _strategy_from_params(params):
+    strategy = (params.get("strategy") or "gist").strip().lower()
+    if strategy not in STRATEGIES:
+        raise ValidationError({"strategy": f"Must be one of: {', '.join(STRATEGIES)}."})
+    return strategy
+
+
+def h3_cover(anchor, radius_m):
+    """
+    (column, cells): H3 cells whose union covers the circle. A point within
+    radius_m lies in a cell whose center is within radius_m + edge, and
+    neighbouring centers are edge * sqrt(3) apart, so k rings suffice (+1 margin).
+    """
+    res = 9 if radius_m <= H3_RES9_MAX_RADIUS_M else 8
+    edge_m = h3.average_hexagon_edge_length(res, unit="m")
+    k = math.ceil((radius_m + edge_m) / (edge_m * math.sqrt(3))) + 1
+    cells = h3.grid_disk(h3.latlng_to_cell(anchor.y, anchor.x, res), k)
+    return f"h3_index_res{res}", cells
+
+
+def _spatial_queryset(anchor, radius_m, params, exclude_pk=None, strategy="gist"):
     """Active places within radius of ``anchor``, nearest first, distance-annotated."""
-    qs = (
-        Place.objects.filter(is_active=True)
-        .filter(location__dwithin=(anchor, radius_m))
-        .annotate(distance_m=Distance("location", anchor))
-        .order_by("distance_m", "pk")
-    )
+    qs = Place.objects.filter(is_active=True)
+    if strategy == "h3":
+        column, cells = h3_cover(anchor, radius_m)
+        qs = (
+            qs.filter(**{f"{column}__in": cells})
+            .annotate(distance_m=Distance("location", anchor))
+            .filter(distance_m__lte=D(m=radius_m))
+        )
+    else:
+        qs = qs.filter(location__dwithin=(anchor, radius_m)).annotate(
+            distance_m=Distance("location", anchor)
+        )
+    qs = qs.order_by("distance_m", "pk")
     if exclude_pk is not None:
         qs = qs.exclude(pk=exclude_pk)
     category = (params.get("category") or "").strip()
@@ -110,7 +156,7 @@ def _spatial_queryset(anchor, radius_m, params, exclude_pk=None):
 
 
 @extend_schema(
-    parameters=[LAT_PARAM, LNG_PARAM, RADIUS_PARAM, CATEGORY_PARAM, Q_PARAM],
+    parameters=[LAT_PARAM, LNG_PARAM, RADIUS_PARAM, CATEGORY_PARAM, Q_PARAM, STRATEGY_PARAM],
     responses=PlaceListSerializer(many=True),
     summary="List places near a point",
     description=(
@@ -128,7 +174,15 @@ class PlacesNearView(generics.ListAPIView):
         params = self.request.query_params
         center = _center_from_params(params)
         radius = _radius_from_params(params)
-        return _spatial_queryset(center, radius, params)
+        return _spatial_queryset(center, radius, params, strategy=_strategy_from_params(params))
+
+    def list(self, request, *args, **kwargs):
+        """Times the query, count and serialization (not auth or middleware) into /metrics."""
+        started = time.perf_counter()
+        response = super().list(request, *args, **kwargs)
+        strategy = (request.query_params.get("strategy") or "gist").strip().lower()
+        NEAR_SECONDS.labels(strategy=strategy).observe(time.perf_counter() - started)
+        return response
 
 
 @extend_schema(

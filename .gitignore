@@ -28,3 +28,6 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# --- Benchmark inputs (downloaded OSM extracts, derived JSON) ---
+bench/data/

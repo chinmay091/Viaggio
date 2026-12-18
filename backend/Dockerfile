@@ -20,7 +20,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY requirements/ /app/requirements/
 RUN pip install --upgrade pip && \
-    pip install -r /app/requirements/development.txt
+    pip install -r /app/requirements/development.txt -r /app/requirements/production.txt
 
 COPY . /app/
 
