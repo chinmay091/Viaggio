@@ -1,0 +1,2426 @@
+{
+ "method": "4000 places in md5(slug) order; neighbours within 1000 m; dense = top decile, sparse = bottom decile; first 200 of each",
+ "total_active_places": 482645,
+ "neighbours_within_1km": {
+  "p10": 3.0,
+  "p50": 58.0,
+  "p90": 399.0,
+  "max": 1738
+ },
+ "areas": {
+  "dense": [
+   {
+    "slug": "belle-palace-59a0542689",
+    "lat": 12.9138906,
+    "lng": 77.6148419,
+    "neighbours_1km": 535
+   },
+   {
+    "slug": "shoe-palace-1f5e413f97",
+    "lat": 9.4999792,
+    "lng": 76.3419279,
+    "neighbours_1km": 432
+   },
+   {
+    "slug": "narayana-electronics-9825a9eb03",
+    "lat": 10.7739288,
+    "lng": 76.6543338,
+    "neighbours_1km": 413
+   },
+   {
+    "slug": "punjab-national-bank-d55b87e92d",
+    "lat": 20.9322855,
+    "lng": 77.7567503,
+    "neighbours_1km": 440
+   },
+   {
+    "slug": "bossman-instruments-technology-d09905d31c",
+    "lat": 12.9882571,
+    "lng": 77.5736831,
+    "neighbours_1km": 480
+   },
+   {
+    "slug": "sanchethi-jewellers-and-bankers-7d8c1306a5",
+    "lat": 12.9274618,
+    "lng": 77.6160372,
+    "neighbours_1km": 606
+   },
+   {
+    "slug": "indusind-bank-atm-21031ccaf7",
+    "lat": 17.4417891,
+    "lng": 78.3965359,
+    "neighbours_1km": 427
+   },
+   {
+    "slug": "cake-cream-f0f2c12621",
+    "lat": 18.5607957,
+    "lng": 73.8106692,
+    "neighbours_1km": 439
+   },
+   {
+    "slug": "panjim-market-78de60d15c",
+    "lat": 15.4994974,
+    "lng": 73.822218,
+    "neighbours_1km": 434
+   },
+   {
+    "slug": "ckk-crockery-gifts-f7f13dec6a",
+    "lat": 9.966671,
+    "lng": 76.2991804,
+    "neighbours_1km": 1183
+   },
+   {
+    "slug": "momme-ba7495ff20",
+    "lat": 13.0586257,
+    "lng": 77.5924592,
+    "neighbours_1km": 501
+   },
+   {
+    "slug": "pragathi-technologies-4ce8ad309b",
+    "lat": 12.957534,
+    "lng": 77.7009125,
+    "neighbours_1km": 466
+   },
+   {
+    "slug": "teaday-579bd15ebf",
+    "lat": 12.953912,
+    "lng": 77.7182615,
+    "neighbours_1km": 609
+   },
+   {
+    "slug": "chitra-chowk-balaji-mandir-efc1391957",
+    "lat": 20.9326069,
+    "lng": 77.7588413,
+    "neighbours_1km": 431
+   },
+   {
+    "slug": "dipak-bag-house-9127b9d4a2",
+    "lat": 13.0888032,
+    "lng": 80.2847908,
+    "neighbours_1km": 1292
+   },
+   {
+    "slug": "indusind-bank-aa2d02000d",
+    "lat": 12.9751851,
+    "lng": 77.6028219,
+    "neighbours_1km": 1362
+   },
+   {
+    "slug": "anthilliq-b5e8109502",
+    "lat": 12.9850008,
+    "lng": 77.5969063,
+    "neighbours_1km": 564
+   },
+   {
+    "slug": "new-hair-cutting-saloon-3299deed40",
+    "lat": 15.5889211,
+    "lng": 73.8131473,
+    "neighbours_1km": 1151
+   },
+   {
+    "slug": "hyderabad-host-1d582c32d8",
+    "lat": 17.4417444,
+    "lng": 78.3966967,
+    "neighbours_1km": 414
+   },
+   {
+    "slug": "prestige-xclusive-52ba92715b",
+    "lat": 13.006736,
+    "lng": 77.5488733,
+    "neighbours_1km": 636
+   },
+   {
+    "slug": "tennis-court-3c415ed846",
+    "lat": 13.0610163,
+    "lng": 77.588327,
+    "neighbours_1km": 456
+   },
+   {
+    "slug": "something-special-9f32547064",
+    "lat": 19.0550962,
+    "lng": 72.8303669,
+    "neighbours_1km": 906
+   },
+   {
+    "slug": "unimoni-e39ae779fc",
+    "lat": 12.1090404,
+    "lng": 75.2169232,
+    "neighbours_1km": 502
+   },
+   {
+    "slug": "fancy-mens-saloon-117cfebfc5",
+    "lat": 13.0030061,
+    "lng": 77.6199476,
+    "neighbours_1km": 496
+   },
+   {
+    "slug": "urban-primary-health-centre-mapusa-d47f9082bd",
+    "lat": 15.5898759,
+    "lng": 73.8166404,
+    "neighbours_1km": 1149
+   },
+   {
+    "slug": "sreeraj-lassi-bar-040ea8cb76",
+    "lat": 12.9833321,
+    "lng": 77.587783,
+    "neighbours_1km": 417
+   },
+   {
+    "slug": "rajini-medicals-d35dd77d01",
+    "lat": 12.5238902,
+    "lng": 76.8919539,
+    "neighbours_1km": 485
+   },
+   {
+    "slug": "gini-jony-db43ee856b",
+    "lat": 12.9916087,
+    "lng": 77.5704303,
+    "neighbours_1km": 517
+   },
+   {
+    "slug": "morning-glory-lps-c2af0434df",
+    "lat": 12.9592835,
+    "lng": 77.5945482,
+    "neighbours_1km": 422
+   },
+   {
+    "slug": "catering-stall-32beb01fc7",
+    "lat": 13.0843823,
+    "lng": 80.2746842,
+    "neighbours_1km": 491
+   },
+   {
+    "slug": "swami-vivekananda-97f838caf8",
+    "lat": 17.7202619,
+    "lng": 83.298056,
+    "neighbours_1km": 453
+   },
+   {
+    "slug": "miniso-e0980aaac7",
+    "lat": 12.9185225,
+    "lng": 77.6518418,
+    "neighbours_1km": 548
+   },
+   {
+    "slug": "krishna-dairy-18ebec1b1f",
+    "lat": 22.0882733,
+    "lng": 69.2719846,
+    "neighbours_1km": 462
+   },
+   {
+    "slug": "mnr-enterprises-1eca2889c7",
+    "lat": 12.3249598,
+    "lng": 75.0878858,
+    "neighbours_1km": 750
+   },
+   {
+    "slug": "eleride-mobility-solutions-pvt-ltd-39b0e218d4",
+    "lat": 18.5555839,
+    "lng": 73.7983192,
+    "neighbours_1km": 418
+   },
+   {
+    "slug": "smt-young-world-05c0dea7ca",
+    "lat": 12.5106919,
+    "lng": 74.9975116,
+    "neighbours_1km": 452
+   },
+   {
+    "slug": "mega-gym-d97543dd20",
+    "lat": 12.9140842,
+    "lng": 77.6130655,
+    "neighbours_1km": 585
+   },
+   {
+    "slug": "pressto-14f9eea243",
+    "lat": 19.0651704,
+    "lng": 72.8296448,
+    "neighbours_1km": 670
+   },
+   {
+    "slug": "me-wa-college-2bf3823666",
+    "lat": 12.9210524,
+    "lng": 77.5963055,
+    "neighbours_1km": 550
+   },
+   {
+    "slug": "vishwakarma-dharmshala-f0cba9b323",
+    "lat": 22.2396123,
+    "lng": 68.9657744,
+    "neighbours_1km": 948
+   },
+   {
+    "slug": "kgn-foot-trading-co-7ebef6b960",
+    "lat": 12.507575,
+    "lng": 74.9937213,
+    "neighbours_1km": 898
+   },
+   {
+    "slug": "kottakkal-arya-vaidyasala-adoor-29d469e2fe",
+    "lat": 9.1505119,
+    "lng": 76.7349178,
+    "neighbours_1km": 431
+   },
+   {
+    "slug": "the-nutcracker-411532635b",
+    "lat": 19.05012,
+    "lng": 72.8264557,
+    "neighbours_1km": 482
+   },
+   {
+    "slug": "bank-of-baroda-1fc32ea54f",
+    "lat": 12.9976504,
+    "lng": 77.6095995,
+    "neighbours_1km": 408
+   },
+   {
+    "slug": "annapurneshwari-rice-corner-5383b1c217",
+    "lat": 12.9770585,
+    "lng": 77.6318947,
+    "neighbours_1km": 900
+   },
+   {
+    "slug": "wood-mill-89621703c9",
+    "lat": 9.5983076,
+    "lng": 76.5291256,
+    "neighbours_1km": 409
+   },
+   {
+    "slug": "meg-dress-design-alters-1b27081005",
+    "lat": 9.966894,
+    "lng": 76.287042,
+    "neighbours_1km": 1236
+   },
+   {
+    "slug": "street-temple-222941f8f5",
+    "lat": 11.9321473,
+    "lng": 79.8322517,
+    "neighbours_1km": 821
+   },
+   {
+    "slug": "millet-cafe-b9f3a39276",
+    "lat": 12.1106015,
+    "lng": 75.2108818,
+    "neighbours_1km": 638
+   },
+   {
+    "slug": "bestfix-technologies-b14f867c70",
+    "lat": 12.3214386,
+    "lng": 75.0874527,
+    "neighbours_1km": 774
+   },
+   {
+    "slug": "qatar-gold-ceb47973aa",
+    "lat": 12.5039927,
+    "lng": 74.992955,
+    "neighbours_1km": 1038
+   },
+   {
+    "slug": "mcdonalds-1387e1143c",
+    "lat": 12.9963445,
+    "lng": 77.6157181,
+    "neighbours_1km": 506
+   },
+   {
+    "slug": "standard-tyres-0686069e7c",
+    "lat": 15.5911073,
+    "lng": 73.8163392,
+    "neighbours_1km": 1165
+   },
+   {
+    "slug": "hotel-sridhar-dcc80d4f02",
+    "lat": 17.2520355,
+    "lng": 80.141567,
+    "neighbours_1km": 511
+   },
+   {
+    "slug": "grace-church-1d4f838c08",
+    "lat": 12.9998952,
+    "lng": 77.5648773,
+    "neighbours_1km": 562
+   },
+   {
+    "slug": "elite-clothing-store-614fe779aa",
+    "lat": 10.5215578,
+    "lng": 76.214755,
+    "neighbours_1km": 592
+   },
+   {
+    "slug": "paramount-electrical-co-387fe6a923",
+    "lat": 12.9700456,
+    "lng": 77.576386,
+    "neighbours_1km": 547
+   },
+   {
+    "slug": "sugarcane-juice-6e67030a5f",
+    "lat": 13.0053201,
+    "lng": 77.6162395,
+    "neighbours_1km": 416
+   },
+   {
+    "slug": "hotel-sandha-international-8edf401641",
+    "lat": 9.4434633,
+    "lng": 76.543463,
+    "neighbours_1km": 574
+   },
+   {
+    "slug": "lumara-3f151afe33",
+    "lat": 12.9724525,
+    "lng": 77.6204038,
+    "neighbours_1km": 488
+   },
+   {
+    "slug": "artefacts-0a1ae0277b",
+    "lat": 12.9665522,
+    "lng": 77.6127824,
+    "neighbours_1km": 816
+   },
+   {
+    "slug": "sreeprabha-mini-hall-621afa7625",
+    "lat": 12.1008003,
+    "lng": 75.2058671,
+    "neighbours_1km": 419
+   },
+   {
+    "slug": "moneygram-716813afc4",
+    "lat": 11.9349715,
+    "lng": 79.8293428,
+    "neighbours_1km": 865
+   },
+   {
+    "slug": "namdharis-fresh-3f9780915e",
+    "lat": 13.0006904,
+    "lng": 77.6167013,
+    "neighbours_1km": 548
+   },
+   {
+    "slug": "mathaji-textiles-f6abec5f3f",
+    "lat": 12.9212796,
+    "lng": 77.6494694,
+    "neighbours_1km": 433
+   },
+   {
+    "slug": "blue-bite-601371443d",
+    "lat": 12.32265,
+    "lng": 75.0867715,
+    "neighbours_1km": 762
+   },
+   {
+    "slug": "pothys-f13d606dc4",
+    "lat": 9.9937408,
+    "lng": 76.2899991,
+    "neighbours_1km": 457
+   },
+   {
+    "slug": "hotel-new-indraprasthaadoor-791b259e82",
+    "lat": 9.1542464,
+    "lng": 76.7334364,
+    "neighbours_1km": 459
+   },
+   {
+    "slug": "macho-tattoos-hyderabad-3ffb0bf178",
+    "lat": 17.4416183,
+    "lng": 78.3884586,
+    "neighbours_1km": 552
+   },
+   {
+    "slug": "oyo-townhouse-3870667ea3",
+    "lat": 12.9610376,
+    "lng": 77.7177773,
+    "neighbours_1km": 861
+   },
+   {
+    "slug": "axis-bank-37b7379c86",
+    "lat": 18.5668639,
+    "lng": 73.7823238,
+    "neighbours_1km": 425
+   },
+   {
+    "slug": "fast-food-family-restaurant-184731d522",
+    "lat": 12.5076781,
+    "lng": 74.9948652,
+    "neighbours_1km": 824
+   },
+   {
+    "slug": "ricob-bazar-govt-high-school-e666ad1846",
+    "lat": 17.2525475,
+    "lng": 80.1420511,
+    "neighbours_1km": 493
+   },
+   {
+    "slug": "van-heusen-8cd7ab6a8f",
+    "lat": 12.9540395,
+    "lng": 77.7175462,
+    "neighbours_1km": 636
+   },
+   {
+    "slug": "meghapriya-travels-fdaefea0e8",
+    "lat": 12.9976164,
+    "lng": 77.5470883,
+    "neighbours_1km": 624
+   },
+   {
+    "slug": "fabrica-oriental-feb18e4a7b",
+    "lat": 15.497803,
+    "lng": 73.8308676,
+    "neighbours_1km": 604
+   },
+   {
+    "slug": "cabco-paradise-c19487854b",
+    "lat": 13.0886828,
+    "lng": 80.2855049,
+    "neighbours_1km": 1275
+   },
+   {
+    "slug": "crom\u0101-25f286f0bc",
+    "lat": 12.9380019,
+    "lng": 77.62749,
+    "neighbours_1km": 719
+   },
+   {
+    "slug": "churoland-537cbc8533",
+    "lat": 12.9337599,
+    "lng": 77.6188292,
+    "neighbours_1km": 821
+   },
+   {
+    "slug": "nagas-ad77dba0b1",
+    "lat": 9.9445205,
+    "lng": 76.2920431,
+    "neighbours_1km": 626
+   },
+   {
+    "slug": "shree-jain-shiksha-samiti-fd793b864f",
+    "lat": 12.9719523,
+    "lng": 77.6121012,
+    "neighbours_1km": 1040
+   },
+   {
+    "slug": "hsr-donne-biryani-a7b415d5eb",
+    "lat": 12.9146948,
+    "lng": 77.6489015,
+    "neighbours_1km": 696
+   },
+   {
+    "slug": "mom-me-2a419ff91a",
+    "lat": 12.9917263,
+    "lng": 77.5706556,
+    "neighbours_1km": 520
+   },
+   {
+    "slug": "london-bag-works-be9e9b8458",
+    "lat": 13.089099,
+    "lng": 80.2847945,
+    "neighbours_1km": 1327
+   },
+   {
+    "slug": "sri-ranganatha-military-hotel-897118601f",
+    "lat": 12.9578846,
+    "lng": 77.5694661,
+    "neighbours_1km": 420
+   },
+   {
+    "slug": "katherina-kasper-clinic-cb653e9f48",
+    "lat": 13.0022702,
+    "lng": 77.6216147,
+    "neighbours_1km": 507
+   },
+   {
+    "slug": "lakshmi-electricals-20702ed443",
+    "lat": 8.4833901,
+    "lng": 76.9402605,
+    "neighbours_1km": 586
+   },
+   {
+    "slug": "indian-bank-3b48c84a8e",
+    "lat": 11.9381898,
+    "lng": 79.8215602,
+    "neighbours_1km": 419
+   },
+   {
+    "slug": "dream-medows-basketball-court-7a6abd2b92",
+    "lat": 12.961188,
+    "lng": 77.7261542,
+    "neighbours_1km": 521
+   },
+   {
+    "slug": "peter-england-088399e629",
+    "lat": 12.9659936,
+    "lng": 77.6412082,
+    "neighbours_1km": 1113
+   },
+   {
+    "slug": "chavda-20e387f5cc",
+    "lat": 22.0911844,
+    "lng": 69.2732146,
+    "neighbours_1km": 465
+   },
+   {
+    "slug": "hijabs-89dcfbbe1c",
+    "lat": 12.5023969,
+    "lng": 74.9909708,
+    "neighbours_1km": 1043
+   },
+   {
+    "slug": "goverdhan-thal-8e65c4fe10",
+    "lat": 22.2400747,
+    "lng": 68.9651631,
+    "neighbours_1km": 952
+   },
+   {
+    "slug": "e-k-g-son-0395859e24",
+    "lat": 12.9755537,
+    "lng": 77.6030614,
+    "neighbours_1km": 1385
+   },
+   {
+    "slug": "grt-jewellers-d3e290f842",
+    "lat": 13.0232316,
+    "lng": 77.6370445,
+    "neighbours_1km": 428
+   },
+   {
+    "slug": "army-public-school-playground-4a0149e74d",
+    "lat": 12.9796518,
+    "lng": 77.6108798,
+    "neighbours_1km": 1008
+   },
+   {
+    "slug": "sunil-electricals-713696bc82",
+    "lat": 13.0903711,
+    "lng": 80.2813957,
+    "neighbours_1km": 1327
+   },
+   {
+    "slug": "vithlani-nayan-3c0e627822",
+    "lat": 22.2384019,
+    "lng": 68.9643291,
+    "neighbours_1km": 913
+   },
+   {
+    "slug": "immanuel-silks-6da0b2a1f9",
+    "lat": 12.3196599,
+    "lng": 75.0873886,
+    "neighbours_1km": 795
+   },
+   {
+    "slug": "mother-lap-play-school-8f13832f84",
+    "lat": 16.4776411,
+    "lng": 80.7055619,
+    "neighbours_1km": 586
+   },
+   {
+    "slug": "mu-unisex-salon-7a5b9b5236",
+    "lat": 12.9590435,
+    "lng": 77.7171611,
+    "neighbours_1km": 912
+   },
+   {
+    "slug": "alias-m-cherian-associates-5b55f82e03",
+    "lat": 9.9746002,
+    "lng": 76.2828932,
+    "neighbours_1km": 1106
+   },
+   {
+    "slug": "old-street-cafe-bar-ea8233d556",
+    "lat": 19.0546125,
+    "lng": 72.8258171,
+    "neighbours_1km": 716
+   },
+   {
+    "slug": "aquarium-74980be473",
+    "lat": 13.0093518,
+    "lng": 76.1006094,
+    "neighbours_1km": 585
+   },
+   {
+    "slug": "time-telecom-and-gift-house-00fdffe006",
+    "lat": 12.9122253,
+    "lng": 77.6064502,
+    "neighbours_1km": 690
+   },
+   {
+    "slug": "leon-grill-69b8a24400",
+    "lat": 12.9691095,
+    "lng": 77.6489071,
+    "neighbours_1km": 907
+   },
+   {
+    "slug": "belal-khichdi-point-97d288cd1d",
+    "lat": 16.5067247,
+    "lng": 80.6787091,
+    "neighbours_1km": 523
+   },
+   {
+    "slug": "urban-ladder-bcfa5c0833",
+    "lat": 17.7242403,
+    "lng": 83.3175571,
+    "neighbours_1km": 410
+   },
+   {
+    "slug": "titan-watches-b0503e5c13",
+    "lat": 9.5885579,
+    "lng": 76.5224257,
+    "neighbours_1km": 684
+   },
+   {
+    "slug": "seiko-cafe-3ce6c61f78",
+    "lat": 13.1047112,
+    "lng": 80.2856761,
+    "neighbours_1km": 461
+   },
+   {
+    "slug": "axis-bank-61a0ca8f8a",
+    "lat": 9.6827689,
+    "lng": 76.3417904,
+    "neighbours_1km": 477
+   },
+   {
+    "slug": "v-convention-f583c5712d",
+    "lat": 16.4978689,
+    "lng": 80.6524839,
+    "neighbours_1km": 442
+   },
+   {
+    "slug": "sir-m-visvesvaraya-co-operative-bank-li-2652bdee4a",
+    "lat": 12.9149827,
+    "lng": 77.605687,
+    "neighbours_1km": 678
+   },
+   {
+    "slug": "my-tech-world-dfb7e827bf",
+    "lat": 12.942727,
+    "lng": 77.6222852,
+    "neighbours_1km": 681
+   },
+   {
+    "slug": "majitha-dresses-c11db148d7",
+    "lat": 13.0964765,
+    "lng": 80.2890805,
+    "neighbours_1km": 1007
+   },
+   {
+    "slug": "anasawara-silks-0be9d423cb",
+    "lat": 12.3226597,
+    "lng": 75.0864376,
+    "neighbours_1km": 757
+   },
+   {
+    "slug": "samruddhi-fd4cbfc8b9",
+    "lat": 12.9138014,
+    "lng": 77.6070397,
+    "neighbours_1km": 690
+   },
+   {
+    "slug": "wright-inn-homestay-92febee86f",
+    "lat": 9.9567431,
+    "lng": 76.2437124,
+    "neighbours_1km": 460
+   },
+   {
+    "slug": "yes-bank-9052e1339e",
+    "lat": 12.9982398,
+    "lng": 77.571244,
+    "neighbours_1km": 707
+   },
+   {
+    "slug": "freak-star-3f7d9cbbf6",
+    "lat": 9.6911894,
+    "lng": 76.3389727,
+    "neighbours_1km": 469
+   },
+   {
+    "slug": "puma-db7a057aee",
+    "lat": 18.932162,
+    "lng": 72.8327939,
+    "neighbours_1km": 463
+   },
+   {
+    "slug": "saraswati-book-depot-da40c9a815",
+    "lat": 20.9292307,
+    "lng": 77.7591077,
+    "neighbours_1km": 472
+   },
+   {
+    "slug": "shubh-kids-wear-52a2b61733",
+    "lat": 13.094533,
+    "lng": 80.2791549,
+    "neighbours_1km": 1311
+   },
+   {
+    "slug": "lg-ac-plaza-ebf5e66b29",
+    "lat": 17.247322,
+    "lng": 80.1415417,
+    "neighbours_1km": 570
+   },
+   {
+    "slug": "kerala-state-electricity-board-muvattup-9629b1d523",
+    "lat": 9.9846597,
+    "lng": 76.5800906,
+    "neighbours_1km": 541
+   },
+   {
+    "slug": "sarika-silks-garments-75f746901e",
+    "lat": 12.9217426,
+    "lng": 77.6495651,
+    "neighbours_1km": 423
+   },
+   {
+    "slug": "sub-regional-transport-office-6e527009d7",
+    "lat": 9.1583046,
+    "lng": 76.730731,
+    "neighbours_1km": 414
+   },
+   {
+    "slug": "skyline-computers-85e7579f83",
+    "lat": 9.4495287,
+    "lng": 76.5443458,
+    "neighbours_1km": 519
+   },
+   {
+    "slug": "kerala-state-electricity-board-aaf3909fd2",
+    "lat": 9.6817139,
+    "lng": 76.3429754,
+    "neighbours_1km": 434
+   },
+   {
+    "slug": "ksheera-sagar-ef0792e0dc",
+    "lat": 12.9805241,
+    "lng": 77.5750066,
+    "neighbours_1km": 507
+   },
+   {
+    "slug": "pepperfry-ae65fed00d",
+    "lat": 12.9641898,
+    "lng": 77.6413104,
+    "neighbours_1km": 978
+   },
+   {
+    "slug": "balaji-fe218a6cd5",
+    "lat": 22.0914237,
+    "lng": 69.2725919,
+    "neighbours_1km": 465
+   },
+   {
+    "slug": "ghee-well-c8f421a031",
+    "lat": 17.2454393,
+    "lng": 80.1465525,
+    "neighbours_1km": 558
+   },
+   {
+    "slug": "frozen-bottle-d0601e726d",
+    "lat": 9.95854,
+    "lng": 76.2895453,
+    "neighbours_1km": 1210
+   },
+   {
+    "slug": "baj-tailors-4406970998",
+    "lat": 9.9553632,
+    "lng": 76.2929351,
+    "neighbours_1km": 1128
+   },
+   {
+    "slug": "indian-overseas-bank-1197dae940",
+    "lat": 13.0928991,
+    "lng": 80.2763808,
+    "neighbours_1km": 1085
+   },
+   {
+    "slug": "bhagatram-6294289a94",
+    "lat": 12.9818479,
+    "lng": 77.6095601,
+    "neighbours_1km": 814
+   },
+   {
+    "slug": "bank-of-india-2395af4c0c",
+    "lat": 15.5008996,
+    "lng": 73.8261276,
+    "neighbours_1km": 511
+   },
+   {
+    "slug": "apollo-pharmacy-73c14b29da",
+    "lat": 17.7321305,
+    "lng": 83.3168907,
+    "neighbours_1km": 461
+   },
+   {
+    "slug": "panchayat-chair-6ac6746c95",
+    "lat": 16.5092682,
+    "lng": 80.7253049,
+    "neighbours_1km": 434
+   },
+   {
+    "slug": "naturals-cd5f3ccab5",
+    "lat": 12.9610755,
+    "lng": 77.71672,
+    "neighbours_1km": 885
+   },
+   {
+    "slug": "ruan-thai-spa-a34e379f51",
+    "lat": 12.9066349,
+    "lng": 77.586965,
+    "neighbours_1km": 474
+   },
+   {
+    "slug": "fastrack-5db61776cd",
+    "lat": 8.4851699,
+    "lng": 76.9476021,
+    "neighbours_1km": 719
+   },
+   {
+    "slug": "gokul-veg-d23cca3ef3",
+    "lat": 12.9727493,
+    "lng": 77.5389814,
+    "neighbours_1km": 457
+   },
+   {
+    "slug": "punjab-national-bank-51544e9241",
+    "lat": 8.8872044,
+    "lng": 76.5928679,
+    "neighbours_1km": 460
+   },
+   {
+    "slug": "studio-2275c6a2c0",
+    "lat": 16.5094968,
+    "lng": 80.7205915,
+    "neighbours_1km": 432
+   },
+   {
+    "slug": "unnoonny-cycles-4d8d09261d",
+    "lat": 8.8850024,
+    "lng": 76.5853186,
+    "neighbours_1km": 407
+   },
+   {
+    "slug": "labamba-11a394fe41",
+    "lat": 12.5018319,
+    "lng": 74.9903214,
+    "neighbours_1km": 1045
+   },
+   {
+    "slug": "amrutha-multi-speciality-clinics-4ac083e06d",
+    "lat": 17.4897154,
+    "lng": 78.3960653,
+    "neighbours_1km": 592
+   },
+   {
+    "slug": "sports-9-71f584e2e0",
+    "lat": 18.6020416,
+    "lng": 73.7702781,
+    "neighbours_1km": 488
+   },
+   {
+    "slug": "preqin-d8d8245f79",
+    "lat": 12.9754439,
+    "lng": 77.5980502,
+    "neighbours_1km": 980
+   },
+   {
+    "slug": "fitness-goal-9dcc02cc40",
+    "lat": 12.9524548,
+    "lng": 77.7063302,
+    "neighbours_1km": 499
+   },
+   {
+    "slug": "star-auto-centre-c2a49aaf2a",
+    "lat": 20.9285641,
+    "lng": 77.7593951,
+    "neighbours_1km": 469
+   },
+   {
+    "slug": "golden-cellular-90aae95a66",
+    "lat": 13.098226,
+    "lng": 80.2929636,
+    "neighbours_1km": 469
+   },
+   {
+    "slug": "medplus-165bb45e01",
+    "lat": 16.505316,
+    "lng": 80.6476242,
+    "neighbours_1km": 725
+   },
+   {
+    "slug": "perumalla-shyam-kiran-465740c0f4",
+    "lat": 17.25203,
+    "lng": 80.1416451,
+    "neighbours_1km": 509
+   },
+   {
+    "slug": "hyderabadi-spice-b29272c891",
+    "lat": 18.5604276,
+    "lng": 73.809483,
+    "neighbours_1km": 437
+   },
+   {
+    "slug": "laxman-rao-park-f54c7d2b04",
+    "lat": 12.9249386,
+    "lng": 77.580506,
+    "neighbours_1km": 589
+   },
+   {
+    "slug": "deepak-diamonds-a40f3de28a",
+    "lat": 16.5020239,
+    "lng": 80.6551861,
+    "neighbours_1km": 469
+   },
+   {
+    "slug": "life-insurance-corporation-of-india-9dcf59c07f",
+    "lat": 9.4455884,
+    "lng": 76.5418128,
+    "neighbours_1km": 573
+   },
+   {
+    "slug": "home-for-the-destitute-573142c0ea",
+    "lat": 9.9477862,
+    "lng": 76.2933311,
+    "neighbours_1km": 780
+   },
+   {
+    "slug": "chetana-dental-clinic-6753e2dac7",
+    "lat": 13.0122903,
+    "lng": 76.105881,
+    "neighbours_1km": 660
+   },
+   {
+    "slug": "j-k-bank-bba4c41b42",
+    "lat": 12.9804106,
+    "lng": 77.6044099,
+    "neighbours_1km": 1096
+   },
+   {
+    "slug": "sai-gitanjali-seva-kshethra-c884bf3423",
+    "lat": 12.9115326,
+    "lng": 77.5874528,
+    "neighbours_1km": 525
+   },
+   {
+    "slug": "abhaya-medicals-a71a623dd1",
+    "lat": 12.1054344,
+    "lng": 75.2043852,
+    "neighbours_1km": 458
+   },
+   {
+    "slug": "c-blues-sports-1366b262a7",
+    "lat": 9.9785216,
+    "lng": 76.2774698,
+    "neighbours_1km": 799
+   },
+   {
+    "slug": "jos-electricals-agency-3944691747",
+    "lat": 9.9658478,
+    "lng": 76.2886964,
+    "neighbours_1km": 1423
+   },
+   {
+    "slug": "studio-fotex-43fbb1b53d",
+    "lat": 9.9436263,
+    "lng": 76.294565,
+    "neighbours_1km": 660
+   },
+   {
+    "slug": "new-karnataka-hardware-7e39aa1643",
+    "lat": 12.9164337,
+    "lng": 77.5950331,
+    "neighbours_1km": 587
+   },
+   {
+    "slug": "vachraj-8046d97397",
+    "lat": 22.0912223,
+    "lng": 69.2721857,
+    "neighbours_1km": 464
+   },
+   {
+    "slug": "bbmp-office-4573299b20",
+    "lat": 12.9912382,
+    "lng": 77.5720135,
+    "neighbours_1km": 533
+   },
+   {
+    "slug": "naturals-32ce7e547b",
+    "lat": 12.9107043,
+    "lng": 77.6379155,
+    "neighbours_1km": 514
+   },
+   {
+    "slug": "sri-sai-computer-service-40ba9013c1",
+    "lat": 16.5062384,
+    "lng": 80.6482292,
+    "neighbours_1km": 683
+   },
+   {
+    "slug": "jai-shree-pavilion-917682aa01",
+    "lat": 12.9725162,
+    "lng": 77.6513556,
+    "neighbours_1km": 630
+   },
+   {
+    "slug": "regional-transport-office-panaji-6bc0a2a693",
+    "lat": 15.4975703,
+    "lng": 73.8340205,
+    "neighbours_1km": 512
+   },
+   {
+    "slug": "on-the-jungle-floor-770e8513da",
+    "lat": 12.9703289,
+    "lng": 77.6388684,
+    "neighbours_1km": 1278
+   },
+   {
+    "slug": "classic-botique-e76058aa6e",
+    "lat": 12.9602911,
+    "lng": 77.7197954,
+    "neighbours_1km": 834
+   },
+   {
+    "slug": "general-hospital-kasaragod-af125abf6b",
+    "lat": 12.5031938,
+    "lng": 74.9917804,
+    "neighbours_1km": 1035
+   },
+   {
+    "slug": "thalassery-restaurant-82c49a13b5",
+    "lat": 12.9672941,
+    "lng": 77.7142023,
+    "neighbours_1km": 638
+   },
+   {
+    "slug": "nisar-metals-eb3fbc3b21",
+    "lat": 12.9677077,
+    "lng": 77.5743785,
+    "neighbours_1km": 438
+   },
+   {
+    "slug": "anuradha-agencies-9bba8c6cdc",
+    "lat": 12.5021324,
+    "lng": 74.987298,
+    "neighbours_1km": 962
+   },
+   {
+    "slug": "coolcat-tiffen-c82993c6c1",
+    "lat": 11.9347422,
+    "lng": 79.8326504,
+    "neighbours_1km": 818
+   },
+   {
+    "slug": "payyanur-ca0880dfc7",
+    "lat": 12.1115522,
+    "lng": 75.2181371,
+    "neighbours_1km": 412
+   },
+   {
+    "slug": "sri-venkamanba-tea-and-tiffin-497dbdb2f8",
+    "lat": 16.4987963,
+    "lng": 80.674847,
+    "neighbours_1km": 660
+   },
+   {
+    "slug": "spice-corner-c9f99bb8eb",
+    "lat": 9.9658746,
+    "lng": 76.2421038,
+    "neighbours_1km": 616
+   },
+   {
+    "slug": "the-vineyard-e4fb844134",
+    "lat": 19.061795,
+    "lng": 72.8357069,
+    "neighbours_1km": 860
+   },
+   {
+    "slug": "seethas-collections-696e45319c",
+    "lat": 9.9787947,
+    "lng": 76.2773804,
+    "neighbours_1km": 802
+   },
+   {
+    "slug": "apsrtc-b84ddcaab0",
+    "lat": 12.975934,
+    "lng": 77.575407,
+    "neighbours_1km": 557
+   },
+   {
+    "slug": "kr-bakery-1273596938",
+    "lat": 10.6525498,
+    "lng": 76.0705678,
+    "neighbours_1km": 661
+   },
+   {
+    "slug": "sudharma-suryodaya-sabha-e554fcc066",
+    "lat": 9.9414289,
+    "lng": 76.293242,
+    "neighbours_1km": 594
+   },
+   {
+    "slug": "aiswarya-marbles-floorings-e02ad5c073",
+    "lat": 9.9726219,
+    "lng": 76.3067018,
+    "neighbours_1km": 515
+   },
+   {
+    "slug": "soil-conservation-department-a14cc90c25",
+    "lat": 9.4429758,
+    "lng": 76.5364845,
+    "neighbours_1km": 484
+   },
+   {
+    "slug": "davanagere-benne-dosa-9a8904c168",
+    "lat": 13.0619585,
+    "lng": 77.5878057,
+    "neighbours_1km": 469
+   },
+   {
+    "slug": "reddy-hospital-6850a6dd8f",
+    "lat": 17.7295515,
+    "lng": 83.3099357,
+    "neighbours_1km": 721
+   },
+   {
+    "slug": "icici-bank-7321c37ecb",
+    "lat": 12.9794545,
+    "lng": 77.6062106,
+    "neighbours_1km": 1112
+   },
+   {
+    "slug": "a-ghani-automotives-bbf362cefe",
+    "lat": 16.5027163,
+    "lng": 80.6756187,
+    "neighbours_1km": 582
+   },
+   {
+    "slug": "sanskrit-lower-primary-and-high-school-820eb2febf",
+    "lat": 8.4800379,
+    "lng": 76.9460349,
+    "neighbours_1km": 616
+   },
+   {
+    "slug": "vsvm-hostel-dd7c5b796f",
+    "lat": 12.5254043,
+    "lng": 76.8898359,
+    "neighbours_1km": 415
+   },
+   {
+    "slug": "om-shilpi-f25f522ab3",
+    "lat": 19.1412367,
+    "lng": 72.8257109,
+    "neighbours_1km": 663
+   },
+   {
+    "slug": "the-lassi-corner-4bae2019d7",
+    "lat": 13.0074096,
+    "lng": 77.5784178,
+    "neighbours_1km": 412
+   }
+  ],
+  "sparse": [
+   {
+    "slug": "subcentre-chelakurthy-fba70c9efe",
+    "lat": 16.6960787,
+    "lng": 79.2687969,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "bharat-petroleum-2b4c583a2f",
+    "lat": 9.3985746,
+    "lng": 77.915762,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "phc-komal-1e9f75cac2",
+    "lat": 11.0218216,
+    "lng": 79.5948984,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "phc-kowad-bd548f37b6",
+    "lat": 15.9893108,
+    "lng": 74.3793976,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "shivam-clinic-a079488430",
+    "lat": 17.672242,
+    "lng": 74.0424024,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "subcentre-chalki-e9bdb648f9",
+    "lat": 17.8290594,
+    "lng": 77.5842127,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "vinayakar-kovil-48e6262203",
+    "lat": 10.866888,
+    "lng": 79.4793652,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "tukai-mata-mandir-9881c67506",
+    "lat": 18.4057555,
+    "lng": 74.0068619,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "imampoor-92a1002b37",
+    "lat": 17.7948887,
+    "lng": 78.4829271,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "pathak-electronics-reparing-centre-c05cce8ad8",
+    "lat": 23.2092265,
+    "lng": 69.6533708,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "ration-shop-1782d5c70a",
+    "lat": 11.7604837,
+    "lng": 75.9437737,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "kanthravi-phc-b8adae200d",
+    "lat": 23.7234592,
+    "lng": 72.3016243,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "ananthagiri-7c3985ce13",
+    "lat": 18.738569,
+    "lng": 78.0572174,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "anganwadi-6fc53a3677",
+    "lat": 12.3980262,
+    "lng": 75.1212921,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "primary-health-centre-ralegan-therpal-58c22a3389",
+    "lat": 18.889226,
+    "lng": 74.3484186,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "danish-mission-hospital-646e26999e",
+    "lat": 11.9550365,
+    "lng": 79.1944028,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "primary-heath-sub-centre-bothi-ffb5265d1b",
+    "lat": 18.505375,
+    "lng": 76.9313755,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "bheemeshwari-jungle-lodges-adventure-ca-d468e2ccc7",
+    "lat": 12.3125889,
+    "lng": 77.2769126,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "temple-22a8b05607",
+    "lat": 12.8805166,
+    "lng": 79.3645018,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "primary-health-centredommeru-59aed77df1",
+    "lat": 17.0341604,
+    "lng": 81.6854398,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "lingal-mini-ee13f351da",
+    "lat": 17.3316321,
+    "lng": 79.2648901,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "samindar-beach-house-fdc927e307",
+    "lat": 16.6418593,
+    "lng": 73.3328582,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "sakkanaickenur-phc-c806b5f7a3",
+    "lat": 10.2351737,
+    "lng": 77.8948841,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "zhamshedpoor-14a264e442",
+    "lat": 17.6227098,
+    "lng": 77.7604929,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "government-hospital-parishwad-7b17caad1f",
+    "lat": 15.694131,
+    "lng": 74.61476,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "polerammathalli-temple-67427b8f31",
+    "lat": 15.9956744,
+    "lng": 80.0313388,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "indian-oil-eb5e892a76",
+    "lat": 17.3937935,
+    "lng": 82.6642595,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "subcentre-somavaram-2d6117c29e",
+    "lat": 17.1695279,
+    "lng": 80.3505519,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "phc-shapur-88f2d83d8a",
+    "lat": 21.4675648,
+    "lng": 70.3697081,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "vaishnavi-fuels-722fdb700d",
+    "lat": 15.5071269,
+    "lng": 76.2658959,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "amsh-agathiyar-sidha-hospital-2f7ac4bb27",
+    "lat": 11.650564,
+    "lng": 78.483542,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "dahej-roro-ferry-terminal-70ddad2b3c",
+    "lat": 21.665762,
+    "lng": 72.5618226,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "primary-health-center-aae09c4fde",
+    "lat": 12.3994,
+    "lng": 76.3395,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "jolamvarigudem-d6582e5831",
+    "lat": 17.2484083,
+    "lng": 79.3665648,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "patdi-chc-21297aa5ae",
+    "lat": 23.1896765,
+    "lng": 71.7912277,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "subcentre-dongaldarmaram-4749172ce0",
+    "lat": 18.0625248,
+    "lng": 78.4995394,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "modern-clinic-70ec45b470",
+    "lat": 14.505839,
+    "lng": 80.164195,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "vrs-yrn-college-1955740e60",
+    "lat": 15.828428,
+    "lng": 80.3788459,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "ap-model-school-hamsavaram-31f948e200",
+    "lat": 17.2949349,
+    "lng": 82.4909464,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "muchalamba-primary-health-centre-465223edb2",
+    "lat": 17.9455522,
+    "lng": 77.0382228,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "siruvachur-phc-00cf2a48d9",
+    "lat": 11.6417702,
+    "lng": 78.7529534,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "subcentre-pipri-e7ce933023",
+    "lat": 18.8312936,
+    "lng": 78.2846357,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "dastaially-abe78e8063",
+    "lat": 17.0135633,
+    "lng": 77.5850026,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "nallabelli-1-bf1e3d8e8e",
+    "lat": 17.7936846,
+    "lng": 79.6351008,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "masjid-ayesha-gurukambla-02880cbb26",
+    "lat": 12.9607842,
+    "lng": 74.9430704,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "padagam-government-hospital-03d3851746",
+    "lat": 12.4234266,
+    "lng": 79.1909856,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "poondi-phc-f196b0602c",
+    "lat": 10.777617,
+    "lng": 79.246757,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "mes-college-0319b02826",
+    "lat": 9.6551931,
+    "lng": 76.7894096,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "dam-5b6350286e",
+    "lat": 13.8081972,
+    "lng": 79.3492906,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "government-ayurveda-dispensary-eruvessy-ad9b4402f1",
+    "lat": 12.1167013,
+    "lng": 75.5816043,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "karha-fort-8348a3b950",
+    "lat": 20.6575851,
+    "lng": 74.2368738,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "lower-primary-school-chattuparakudy-2258384b4e",
+    "lat": 10.0616988,
+    "lng": 76.9214433,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "subcentre-vallampatla-13eb71f3d6",
+    "lat": 18.355337,
+    "lng": 78.9338527,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "surya-global-hospitals-2c772951ed",
+    "lat": 16.9939914,
+    "lng": 82.2103903,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "satyavaram-board-school-033ee2134a",
+    "lat": 16.6346174,
+    "lng": 81.7303352,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "subcentre-khadal-13605ea33a",
+    "lat": 22.9936839,
+    "lng": 72.9471534,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "subcentre-beervelly-80b5d1abfa",
+    "lat": 19.1422979,
+    "lng": 78.2639395,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "tamil-nadu-national-law-school-1989bb619c",
+    "lat": 10.7470124,
+    "lng": 78.6008299,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "subcentre-palasgaon-5189722d3a",
+    "lat": 21.19985,
+    "lng": 80.1908579,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "subcentre-gundur-40c6406784",
+    "lat": 16.572747,
+    "lng": 78.4602456,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "brethren-assembly-kinarmukku-0c6750755d",
+    "lat": 12.2180188,
+    "lng": 75.2393858,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "sree-narayana-guru-kshetram-choorakkuzh-8f12b73486",
+    "lat": 9.359519,
+    "lng": 76.8257648,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "deepika-digital-studio-cc07b2cb27",
+    "lat": 16.7830017,
+    "lng": 81.6236173,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "subcentre-sonsari-0163abaf50",
+    "lat": 20.5176685,
+    "lng": 80.2345816,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "mandir-38ab7beffc",
+    "lat": 17.7836422,
+    "lng": 73.5455788,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "mettupalayam-phc-40a04d9b5e",
+    "lat": 11.1599944,
+    "lng": 78.4490159,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "subcentre-kardi-75a85ba4d5",
+    "lat": 20.3846786,
+    "lng": 75.9966129,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "subcentre-hiwara-c2244c600b",
+    "lat": 21.2051376,
+    "lng": 79.5488255,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "anganavadi-atmacity-e2cf77e307",
+    "lat": 9.9532635,
+    "lng": 77.1256591,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "sub-centre-kotapahad-e859bb892b",
+    "lat": 17.2375392,
+    "lng": 79.7632943,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "st-francis-xavier-chapel-guirdolim-541d8dc452",
+    "lat": 15.2724921,
+    "lng": 74.0553558,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "subcentre-taharabad-f5bdccf4c6",
+    "lat": 19.3986608,
+    "lng": 74.5014775,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "erakapally-daa6299158",
+    "lat": 18.1079952,
+    "lng": 77.6243024,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "pallam-a04301fd98",
+    "lat": 8.0991759,
+    "lng": 77.4319461,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "bharat-petroleum-bf86f11511",
+    "lat": 17.5743094,
+    "lng": 83.0012432,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "gundlapahad-i-da263f73bd",
+    "lat": 18.0286098,
+    "lng": 79.9285032,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "subcentre-donur-43aa57c6f7",
+    "lat": 18.9834709,
+    "lng": 79.0344161,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "padichira-anganawadi-69f1adb934",
+    "lat": 11.8179583,
+    "lng": 76.146959,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "subcentre-selsura-58de4155c4",
+    "lat": 19.6780659,
+    "lng": 77.2375791,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "sugam-siddha-hospital-1b854ccd52",
+    "lat": 10.666597,
+    "lng": 79.3930518,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "jamalapur-1-f38448e955",
+    "lat": 16.7780032,
+    "lng": 77.7627936,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "rangasila-bus-stop-07fe99d36e",
+    "lat": 18.2086803,
+    "lng": 82.7788605,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "krishi-bhavan-kayakkodi-8f5843a75e",
+    "lat": 11.6831862,
+    "lng": 75.7448007,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "subcentre-kudurmalla-dd8ee41169",
+    "lat": 17.0357928,
+    "lng": 77.5696607,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "dd-06-appakudathan-temple-koviladi-panc-882821e5e4",
+    "lat": 10.8394362,
+    "lng": 78.8894054,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "hanuman-statue-3bb1925960",
+    "lat": 19.9992778,
+    "lng": 79.4301014,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "phc-colacombai-aa14b88588",
+    "lat": 11.28555,
+    "lng": 76.741382,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "subcentre-dhawalpuri-437c5a75fd",
+    "lat": 19.1766116,
+    "lng": 74.5298043,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "haliya-6-saibaba-colony-833f24ccc1",
+    "lat": 16.7220171,
+    "lng": 79.3024045,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "s-j-lower-primary-school-muringodi-9dd7d099a4",
+    "lat": 11.9146195,
+    "lng": 75.721181,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "janjagruti-vidhyalaya-shevga-tq-amba-di-119698e58e",
+    "lat": 19.6872248,
+    "lng": 75.8266456,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "rudra-thanda-cdc34512fc",
+    "lat": 17.6470026,
+    "lng": 79.7252032,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "urban-health-centre-b4ed9cbd03",
+    "lat": 21.099108,
+    "lng": 71.753731,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "primary-school-7712c454d6",
+    "lat": 15.7336769,
+    "lng": 76.126703,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "palappilli-sub-centre-917753beba",
+    "lat": 9.8558898,
+    "lng": 76.7673507,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "bellary-country-club-resorts-30002a5698",
+    "lat": 15.1769144,
+    "lng": 76.8333471,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "anganawady-ettikavala-258cd2077d",
+    "lat": 9.8443058,
+    "lng": 77.0177255,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "delhivery-courier-and-cargo-c63c6b402d",
+    "lat": 12.40701,
+    "lng": 79.81973,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "mayakonda-phc-1ec47745ec",
+    "lat": 14.282474,
+    "lng": 76.086132,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "mawal-shrushti-c3f996fc8e",
+    "lat": 18.5627634,
+    "lng": 73.5422247,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "subcentre-thakkalapally-758d87ae29",
+    "lat": 18.8530488,
+    "lng": 78.984645,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "karimanal-chamundeshwary-temple-b1b0c94665",
+    "lat": 12.2296812,
+    "lng": 75.3474518,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "seerolu-i-d98bd26b2f",
+    "lat": 17.418456,
+    "lng": 80.0605582,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "allipur-thanda-st-mini-f1e24a4c9e",
+    "lat": 17.8491401,
+    "lng": 78.324304,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "subcentre-kothali-06ebc0cb09",
+    "lat": 20.6381525,
+    "lng": 76.2625331,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "yedukotalathanda-2-1d0fcfcc20",
+    "lat": 16.8937661,
+    "lng": 79.5545377,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "phc-pangra-shinde-721ce26af5",
+    "lat": 19.529043,
+    "lng": 77.232478,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "panchalingala-i-2c30e4f96a",
+    "lat": 16.4096028,
+    "lng": 77.5661978,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "subcentre-sursundi-c1719a414a",
+    "lat": 20.4434761,
+    "lng": 80.3989527,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "moraji-desai-residential-school-fd1aff887a",
+    "lat": 17.9237963,
+    "lng": 76.9619831,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "budagajangalacolony-mini-a63772bed8",
+    "lat": 19.0236393,
+    "lng": 78.9638941,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "government-higher-primary-school-kanaga-665fa5b8c1",
+    "lat": 12.31452,
+    "lng": 76.17585,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "narsingapur-colony-3bae259450",
+    "lat": 18.7487154,
+    "lng": 78.9176798,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "govt-hr-sec-school-ramapuram-9d7f77bdf8",
+    "lat": 12.4248323,
+    "lng": 78.2453006,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "subcentre-fukkimeta-95639345e7",
+    "lat": 21.1121592,
+    "lng": 80.4482581,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "ryakaldevpalli-2-297b79d5ad",
+    "lat": 18.5533181,
+    "lng": 79.2856036,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "kanuma-sri-lakshmi-narasimha-swamy-vari-b1ed56629a",
+    "lat": 13.8257702,
+    "lng": 77.6656886,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "kondeshwar-mandir-cba791fa80",
+    "lat": 18.85495,
+    "lng": 73.4364433,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "nilmay-ref-ca1d07f304",
+    "lat": 18.5886944,
+    "lng": 73.4550833,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "kothur-b-i-c852a46906",
+    "lat": 17.7367979,
+    "lng": 77.5953074,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "government-health-subcentre-bafd4dfd95",
+    "lat": 18.0000187,
+    "lng": 77.5916693,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "subcentre-ranegaon-238fd10657",
+    "lat": 19.2573318,
+    "lng": 75.3838954,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "rajakadom-813397b336",
+    "lat": 9.7102015,
+    "lng": 77.1801528,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "arikamedu-early-historic-site-4b94b755cc",
+    "lat": 11.9026299,
+    "lng": 79.8193745,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "mayura-bakery-and-juice-62b6c8d36c",
+    "lat": 13.0816975,
+    "lng": 77.7382295,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "subcentre-arkapally-aa0e5fdcff",
+    "lat": 16.8211968,
+    "lng": 78.7646087,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "drraosrr-3e9226e48b",
+    "lat": 17.7586971,
+    "lng": 78.4350967,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "dhatla-2-6c44c3d2e1",
+    "lat": 17.4575298,
+    "lng": 79.7566921,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "kkr-gowtham-school-8cc0cdebd8",
+    "lat": 17.8897323,
+    "lng": 83.3621107,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "masjid-e-ahmediya-ahle-sunnat-ul-jamath-d4e677c8a4",
+    "lat": 17.5083855,
+    "lng": 78.6148199,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "delhivery-courier-and-cargo-8775fea7d5",
+    "lat": 18.80694,
+    "lng": 73.71075,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "magdums-hotel-raghum-75d4df330a",
+    "lat": 16.6918929,
+    "lng": 74.7226575,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "subcentre-chintapatla-174483db3b",
+    "lat": 17.0138698,
+    "lng": 78.7074575,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "government-ayurveda-dispensary-venjaram-40ce621998",
+    "lat": 8.6983785,
+    "lng": 76.8880286,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "subcentre-satona-14efaa1b37",
+    "lat": 21.2209396,
+    "lng": 79.6043114,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "della-adventure-parking-8c18ce4061",
+    "lat": 18.7821203,
+    "lng": 73.3887449,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "patharla-gadda-tanda-mini-62a925752a",
+    "lat": 16.7755858,
+    "lng": 77.7015191,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "jesar-chc-6a1357ee70",
+    "lat": 21.3700509,
+    "lng": 71.6712364,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "gandhi-nagar-matriculation-higher-secon-a561df50f2",
+    "lat": 12.2393844,
+    "lng": 79.1034722,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "chc-limzar-24060ef2bd",
+    "lat": 20.73373,
+    "lng": 73.294859,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "kriya-thanda-mini-93c5f73002",
+    "lat": 16.386418,
+    "lng": 78.0774968,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "badidampadu-i-eec543813a",
+    "lat": 17.3600149,
+    "lng": 80.2304189,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "istaripally-b0b2414ad0",
+    "lat": 18.590528,
+    "lng": 79.0087259,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "jamiya-masjid-f9e981a27a",
+    "lat": 14.2549343,
+    "lng": 76.0991621,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "abishekapakkam-phc-b7168c9318",
+    "lat": 11.8656378,
+    "lng": 79.6211467,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "anganvady-center-number-117-498284b96f",
+    "lat": 11.4726887,
+    "lng": 76.0257422,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "government-higher-primary-school-118043c1b0",
+    "lat": 16.6469468,
+    "lng": 77.4247125,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "phc-sub-centre-sambarpada-9ee8b73fad",
+    "lat": 20.2265991,
+    "lng": 73.5985567,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "subcentre-morjar-f4691a4f92",
+    "lat": 21.378336,
+    "lng": 71.1135752,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "kandrika-f46dfbb36e",
+    "lat": 16.8330087,
+    "lng": 80.4978039,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "nagafana-pashu-hospital-002f2b9849",
+    "lat": 24.3973348,
+    "lng": 72.0783604,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "post-office-9c25a32fd0",
+    "lat": 12.189946,
+    "lng": 78.1681838,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "krishnan-hospital-7f088b012a",
+    "lat": 10.7873614,
+    "lng": 78.9797146,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "primary-health-centre-ambada-35aef9ce1b",
+    "lat": 21.3284412,
+    "lng": 77.9018453,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "kosagutta-d69453a0b6",
+    "lat": 19.2170001,
+    "lng": 78.6464144,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "pedapadu-bus-stop-97b9b4e5e8",
+    "lat": 16.6417538,
+    "lng": 81.038829,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "aakhajphc-daf07ccb77",
+    "lat": 23.4863232,
+    "lng": 72.4663568,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "primary-health-centre-urathur-f02c7c20b8",
+    "lat": 12.0118099,
+    "lng": 75.6002904,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "delhivery-courier-and-cargo-169f3d1bbb",
+    "lat": 14.82998,
+    "lng": 79.69338,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "sembakkam-phc-3c4873d308",
+    "lat": 12.70771,
+    "lng": 80.129812,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "poraiyar-government-hospital-ed838c0e68",
+    "lat": 11.02416,
+    "lng": 79.83812,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "\uab70\uab7f\uab91\uab86\uab7c\uaba2-\uab93\uab8e\uab91\uab7c-e54a37e69f",
+    "lat": 9.1452898,
+    "lng": 78.5359616,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "suryapur-4fa473e2e2",
+    "lat": 19.2053318,
+    "lng": 78.0804415,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "vaigunthavasa-perumal-temple-d8ad97e488",
+    "lat": 11.7945262,
+    "lng": 79.4780945,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "delhivery-courier-and-cargo-67edd810ef",
+    "lat": 12.19433,
+    "lng": 75.33092,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "buddasamudram-839f5c0a77",
+    "lat": 16.6734048,
+    "lng": 78.2920799,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "rechini-2-eac8481cf8",
+    "lat": 19.1888209,
+    "lng": 79.505032,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "delhivery-courier-and-cargo-02a6b26fed",
+    "lat": 10.41103,
+    "lng": 79.84869,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "ippala-thanda-mini-be29c3d98c",
+    "lat": 16.5314333,
+    "lng": 78.1489009,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "gundlacheruvu-narsapur-4e3e0a28b3",
+    "lat": 18.1026122,
+    "lng": 78.8777094,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "koratikal-i-2bb72897e0",
+    "lat": 19.0513775,
+    "lng": 78.4989989,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "hp-petrol-pump-46281c363c",
+    "lat": 16.8636177,
+    "lng": 74.2181445,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "sai-hospital-1ee65328aa",
+    "lat": 21.390652,
+    "lng": 75.4053514,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "phc-nandalur-6f86d76049",
+    "lat": 14.2676209,
+    "lng": 79.114875,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "phc-ambawade-83888c2aa9",
+    "lat": 18.071465,
+    "lng": 73.791558,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "anganavadi-kappumthala-0e60815105",
+    "lat": 9.7578136,
+    "lng": 76.5275946,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "hanuman-and-shiva-temple-f42412949c",
+    "lat": 13.5125744,
+    "lng": 79.3774294,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "subcentre-doma-22bd3879dc",
+    "lat": 20.5810849,
+    "lng": 79.5060081,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "anganwadi-1a30f7b98d",
+    "lat": 11.965369,
+    "lng": 75.6868512,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "primary-health-centre-edlapadu-9c60c44e9a",
+    "lat": 16.1664896,
+    "lng": 80.223253,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "maldakal-i-f5e6fb6d0b",
+    "lat": 16.200219,
+    "lng": 77.7224323,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "kannaru-aided-upper-primary-school-f3174c1f80",
+    "lat": 12.0593721,
+    "lng": 75.2186698,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "tupakulagudem-i-cc824e0648",
+    "lat": 18.3625695,
+    "lng": 80.5245708,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "st-antonys-church-9b33ca3a95",
+    "lat": 9.7227528,
+    "lng": 76.2869791,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "masjid-badi-darga-b062d2b15d",
+    "lat": 17.4685733,
+    "lng": 77.4201367,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "nazroolnagar-5-04bfc5d80e",
+    "lat": 19.3765896,
+    "lng": 79.5249988,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "jalalpuram-ii-016474eaa4",
+    "lat": 17.5981571,
+    "lng": 78.7152654,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "subcentre-gondardi-ede212afae",
+    "lat": 18.7097999,
+    "lng": 74.9918845,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "apswreis-school-satyavedu-7acfc30b27",
+    "lat": 13.4459779,
+    "lng": 79.9568581,
+    "neighbours_1km": 3
+   },
+   {
+    "slug": "mutha-river-view-point-f18f8cf990",
+    "lat": 18.3842287,
+    "lng": 73.6185399,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "aastha-clinic-66162bf60e",
+    "lat": 22.5418891,
+    "lng": 73.1763814,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "anthakapet-ii-ff787549e6",
+    "lat": 18.0655174,
+    "lng": 79.2156076,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "kurumurthy-2-d330c94b6e",
+    "lat": 16.4291133,
+    "lng": 77.8237081,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "phc-nanashi-5cdcb9cef9",
+    "lat": 20.3415402,
+    "lng": 73.6203791,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "subcentre-asardoha-92697c0631",
+    "lat": 18.8220757,
+    "lng": 76.2557003,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "government-hospital-ropale-c002f5ec84",
+    "lat": 17.789621,
+    "lng": 75.401707,
+    "neighbours_1km": 1
+   },
+   {
+    "slug": "rural-hospital-nhavi-0bb228a89f",
+    "lat": 21.1893565,
+    "lng": 75.8337809,
+    "neighbours_1km": 0
+   },
+   {
+    "slug": "pedhalalthanda-1150c938d0",
+    "lat": 17.4492025,
+    "lng": 79.9745494,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "tomb-of-saif-ud-din-nizam-ud-din-5d4a16f38d",
+    "lat": 22.8416535,
+    "lng": 72.7721037,
+    "neighbours_1km": 2
+   },
+   {
+    "slug": "raviguntapalle-bus-stop-2d42d0f2f0",
+    "lat": 14.1977189,
+    "lng": 79.5699648,
+    "neighbours_1km": 0
+   }
+  ]
+ },
+ "dense_neighbours_1km": {
+  "min": 407,
+  "p50": 573.5,
+  "max": 1423
+ },
+ "sparse_neighbours_1km": {
+  "min": 0,
+  "p50": 1.0,
+  "max": 3
+ }
+}

@@ -1,0 +1,295 @@
+{
+  "recorded_at": "2026-12-18T18:50:19+00:00",
+  "commit": "2c9158b",
+  "machine": {
+    "python": "3.12.16",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+    "cpus": 16,
+    "cpu": "AMD Ryzen 9 270 w/ Radeon 780M Graphics",
+    "memory_gb": 7.4
+  },
+  "postgres": {
+    "version": "PostgreSQL 16.4 (Debian 16.4-1.pgdg110+2)",
+    "postgis": "3.4.3",
+    "shared_buffers": "128MB",
+    "work_mem": "4MB",
+    "effective_cache_size": "4GB"
+  },
+  "centers_per_area": 20,
+  "repeats": 3,
+  "queries": {
+    "page_spheroid": "SELECT id, ST_Distance(location, %(p)s::geography, true) FROM places WHERE is_active AND ST_DWithin(location, %(p)s::geography, %(r)s) ORDER BY 2, id LIMIT 20",
+    "page_sphere": "SELECT id, location <-> %(p)s::geography FROM places WHERE is_active AND ST_DWithin(location, %(p)s::geography, %(r)s, false) ORDER BY 2, id LIMIT 20",
+    "page_knn_forced": "SELECT id, location <-> %(p)s::geography FROM places WHERE is_active AND ST_DWithin(location, %(p)s::geography, %(r)s, false) ORDER BY location <-> %(p)s::geography LIMIT 20",
+    "count_exact": "SELECT count(*) FROM places WHERE is_active AND ST_DWithin(location, %(p)s::geography, %(r)s)",
+    "count_capped": "SELECT count(*) FROM (SELECT 1 FROM places WHERE is_active AND ST_DWithin(location, %(p)s::geography, %(r)s) LIMIT 1001) s"
+  },
+  "knn_forced_new_backend_runs_ms": [
+    7.78,
+    0.71,
+    0.65,
+    0.84
+  ],
+  "cells": [
+    {
+      "area": "dense",
+      "radius_m": 1000,
+      "page_spheroid": {
+        "exec_ms": {
+          "n": 20,
+          "mean": 1.4,
+          "p50": 1.15,
+          "p95": 2.36,
+          "p99": 3.02
+        },
+        "leaf_scan": [
+          "Index Scan"
+        ]
+      },
+      "page_sphere": {
+        "exec_ms": {
+          "n": 20,
+          "mean": 0.86,
+          "p50": 0.8,
+          "p95": 1.44,
+          "p99": 1.73
+        },
+        "leaf_scan": [
+          "Index Scan"
+        ]
+      },
+      "page_knn_forced": {
+        "exec_ms": {
+          "n": 20,
+          "mean": 0.21,
+          "p50": 0.2,
+          "p95": 0.29,
+          "p99": 0.34
+        },
+        "leaf_scan": [
+          "Index Scan"
+        ]
+      },
+      "count_exact": {
+        "exec_ms": {
+          "n": 20,
+          "mean": 0.89,
+          "p50": 0.74,
+          "p95": 1.56,
+          "p99": 2.03
+        },
+        "leaf_scan": [
+          "Index Scan"
+        ]
+      },
+      "count_capped": {
+        "exec_ms": {
+          "n": 20,
+          "mean": 0.75,
+          "p50": 0.72,
+          "p95": 1.13,
+          "p99": 1.27
+        },
+        "leaf_scan": [
+          "Index Scan"
+        ]
+      }
+    },
+    {
+      "area": "dense",
+      "radius_m": 25000,
+      "page_spheroid": {
+        "exec_ms": {
+          "n": 20,
+          "mean": 32.01,
+          "p50": 34.41,
+          "p95": 44.08,
+          "p99": 44.92
+        },
+        "leaf_scan": [
+          "Bitmap Index Scan"
+        ]
+      },
+      "page_sphere": {
+        "exec_ms": {
+          "n": 20,
+          "mean": 24.02,
+          "p50": 24.68,
+          "p95": 31.0,
+          "p99": 31.38
+        },
+        "leaf_scan": [
+          "Bitmap Index Scan"
+        ]
+      },
+      "page_knn_forced": {
+        "exec_ms": {
+          "n": 20,
+          "mean": 0.46,
+          "p50": 0.44,
+          "p95": 0.79,
+          "p99": 0.81
+        },
+        "leaf_scan": [
+          "Index Scan"
+        ]
+      },
+      "count_exact": {
+        "exec_ms": {
+          "n": 20,
+          "mean": 22.56,
+          "p50": 24.3,
+          "p95": 29.36,
+          "p99": 29.75
+        },
+        "leaf_scan": [
+          "Bitmap Index Scan"
+        ]
+      },
+      "count_capped": {
+        "exec_ms": {
+          "n": 20,
+          "mean": 22.06,
+          "p50": 21.7,
+          "p95": 23.72,
+          "p99": 24.77
+        },
+        "leaf_scan": [
+          "Bitmap Index Scan"
+        ]
+      }
+    },
+    {
+      "area": "sparse",
+      "radius_m": 1000,
+      "page_spheroid": {
+        "exec_ms": {
+          "n": 20,
+          "mean": 0.08,
+          "p50": 0.07,
+          "p95": 0.12,
+          "p99": 0.14
+        },
+        "leaf_scan": [
+          "Index Scan"
+        ]
+      },
+      "page_sphere": {
+        "exec_ms": {
+          "n": 20,
+          "mean": 0.08,
+          "p50": 0.06,
+          "p95": 0.14,
+          "p99": 0.2
+        },
+        "leaf_scan": [
+          "Index Scan"
+        ]
+      },
+      "page_knn_forced": {
+        "exec_ms": {
+          "n": 20,
+          "mean": 0.07,
+          "p50": 0.07,
+          "p95": 0.12,
+          "p99": 0.14
+        },
+        "leaf_scan": [
+          "Index Scan"
+        ]
+      },
+      "count_exact": {
+        "exec_ms": {
+          "n": 20,
+          "mean": 0.07,
+          "p50": 0.07,
+          "p95": 0.11,
+          "p99": 0.14
+        },
+        "leaf_scan": [
+          "Index Scan"
+        ]
+      },
+      "count_capped": {
+        "exec_ms": {
+          "n": 20,
+          "mean": 0.08,
+          "p50": 0.07,
+          "p95": 0.12,
+          "p99": 0.13
+        },
+        "leaf_scan": [
+          "Index Scan"
+        ]
+      }
+    },
+    {
+      "area": "sparse",
+      "radius_m": 25000,
+      "page_spheroid": {
+        "exec_ms": {
+          "n": 20,
+          "mean": 6.02,
+          "p50": 1.52,
+          "p95": 22.08,
+          "p99": 28.76
+        },
+        "leaf_scan": [
+          "Bitmap Index Scan",
+          "Index Scan"
+        ]
+      },
+      "page_sphere": {
+        "exec_ms": {
+          "n": 20,
+          "mean": 4.35,
+          "p50": 0.86,
+          "p95": 13.17,
+          "p99": 13.18
+        },
+        "leaf_scan": [
+          "Bitmap Index Scan",
+          "Index Scan"
+        ]
+      },
+      "page_knn_forced": {
+        "exec_ms": {
+          "n": 20,
+          "mean": 0.21,
+          "p50": 0.17,
+          "p95": 0.38,
+          "p99": 0.46
+        },
+        "leaf_scan": [
+          "Index Scan"
+        ]
+      },
+      "count_exact": {
+        "exec_ms": {
+          "n": 20,
+          "mean": 4.81,
+          "p50": 0.88,
+          "p95": 13.8,
+          "p99": 20.43
+        },
+        "leaf_scan": [
+          "Bitmap Index Scan",
+          "Index Scan"
+        ]
+      },
+      "count_capped": {
+        "exec_ms": {
+          "n": 20,
+          "mean": 6.1,
+          "p50": 0.88,
+          "p95": 21.75,
+          "p99": 21.8
+        },
+        "leaf_scan": [
+          "Bitmap Index Scan",
+          "Index Scan"
+        ]
+      }
+    }
+  ]
+}

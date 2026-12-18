@@ -64,6 +64,20 @@ Timeouts, HTTP 429 and 5xx are retried with backoff; a response with missing loc
 truncated hourly arrays is rejected instead of stored. Details, failure cases and the tests
 that cover each one: [INGESTION.md](INGESTION.md).
 
+## Measured
+
+On 482,645 real OpenStreetMap places (India's western and southern zones), on one laptop.
+[BENCHMARKS.md](BENCHMARKS.md) has the method, the machine and every run.
+
+| | |
+|---|---|
+| Place ingestion, first run | 482,645 places in 268 s (1,799 places/s) |
+| Identical second run | 0 rows inserted, updated or deleted, by Postgres's own counters |
+| Weather / air quality, identical second run | 0 of 5,376 rows written each |
+| `near/`, default 1 km radius, dense area, 1 client (k6) | p50 14.9 ms, p95 19.7 ms |
+| `near/`, 25 km radius, dense area, 10 clients (k6) | p95 380 ms → 283 ms after turning off Postgres JIT |
+| H3 cells instead of the GiST index | No benefit: slower to execute in all 16 area and radius cases |
+
 ## Quick start
 
 Requires Docker.
@@ -99,7 +113,9 @@ API docs: <http://localhost:8000/api/docs/>. Main read endpoints (JWT required):
 docker compose exec web python -m pytest
 ```
 
-The suite runs against a real PostGIS database (Django creates and drops `test_viaggio`).
+The suite runs against a real PostGIS database (Django creates and drops `test_viaggio`):
+510 tests, 97 of them on the three ingestion jobs (duplicate delivery, overlapping runs, a run
+dying halfway, upstream timeouts, HTTP 429 and partial responses).
 CI runs the same suite on every push: [.github/workflows/ci.yml](.github/workflows/ci.yml).
 
 ## Repository layout
@@ -109,5 +125,6 @@ CI runs the same suite on every push: [.github/workflows/ci.yml](.github/workflo
 | `backend/apps/ingestion` | Provider framework (OSM, Overture fixture), job model, Celery task |
 | `backend/apps/geo` | Weather and air-quality pipelines, city boundaries, geo read endpoints |
 | `backend/apps/places` | Place model and the nearby endpoints |
+| `bench/` | Benchmark scripts, the k6 load test, Prometheus and Grafana config, and results ([BENCHMARKS.md](BENCHMARKS.md)) |
 | `backend/apps/activity`, `discovery`, `recommendations`, `bookings`, `restaurants`, `hotels`, `notifications`, `trips` | Other modules of the app (check-ins and busy-area detection, saved places, rule-based recommendations, reservations). Not the focus of this README |
 | `viaggio/` | The original 2023 React prototype. Not maintained |

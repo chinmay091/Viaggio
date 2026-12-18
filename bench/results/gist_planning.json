@@ -1,0 +1,42 @@
+{
+  "recorded_at": "2026-12-18T18:06:11+00:00",
+  "commit": "1fcdd97",
+  "machine": {
+    "python": "3.12.16",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+    "cpus": 16,
+    "cpu": "AMD Ryzen 9 270 w/ Radeon 780M Graphics",
+    "memory_gb": 7.4
+  },
+  "postgres": {
+    "version": "PostgreSQL 16.4 (Debian 16.4-1.pgdg110+2)",
+    "postgis": "3.4.3",
+    "shared_buffers": "128MB",
+    "work_mem": "4MB",
+    "effective_cache_size": "4GB"
+  },
+  "query": "near/ page query, gist, 1000 m, first 50 dense centers",
+  "planning_ms": {
+    "1_new_backend": {
+      "n": 50,
+      "mean": 1.8,
+      "p50": 1.82,
+      "p95": 1.98,
+      "p99": 2.68
+    },
+    "2_same_backend_after_4MB_allocation": {
+      "n": 50,
+      "mean": 0.31,
+      "p50": 0.3,
+      "p95": 0.37,
+      "p99": 0.4
+    },
+    "3_new_backend_again": {
+      "n": 50,
+      "mean": 1.81,
+      "p50": 1.8,
+      "p95": 1.96,
+      "p99": 2.42
+    }
+  }
+}

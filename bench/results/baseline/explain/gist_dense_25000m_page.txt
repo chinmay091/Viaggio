@@ -1,0 +1,29 @@
+-- gist, dense, radius 25000 m, page query; the center with the median execution time of 200
+SELECT "places"."id", "places"."created_at", "places"."updated_at", "places"."name", "places"."normalized_name", "places"."slug", "places"."category", "places"."subcategory", "places"."description", "places"."address", "places"."city", "places"."region", "places"."country", "places"."postal_code", "places"."location", "places"."h3_index_res8", "places"."h3_index_res9", "places"."rating", "places"."review_count", "places"."price_level", "places"."phone", "places"."website", "places"."opening_hours", "places"."photos", "places"."metadata", "places"."is_active", "places"."verified", ST_Distance("places"."location", '0101000020e6100000e4ed523420255340db60f25025f82340'::geography) AS "distance_m" FROM "places" WHERE ("places"."is_active" AND ST_DWithin("places"."location", '0101000020e6100000e4ed523420255340db60f25025f82340'::geometry, 25000)) ORDER BY 28 ASC, "places"."id" ASC LIMIT 20
+
+Limit  (cost=129793.68..129796.02 rows=20 width=251) (actual time=48.684..55.920 rows=20 loops=1)
+  Buffers: shared hit=4898 read=96
+  ->  Gather Merge  (cost=129793.68..129798.35 rows=40 width=251) (actual time=44.685..51.919 rows=20 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=4898 read=96
+        ->  Sort  (cost=128793.66..128793.71 rows=20 width=251) (actual time=26.168..26.170 rows=20 loops=3)
+              Sort Key: (st_distance(location, '0101000020E6100000E4ED523420255340DB60F25025F82340'::geography, true)), id
+              Sort Method: top-N heapsort  Memory: 37kB
+              Buffers: shared hit=4898 read=96
+              Worker 0:  Sort Method: top-N heapsort  Memory: 38kB
+              Worker 1:  Sort Method: top-N heapsort  Memory: 39kB
+              ->  Parallel Bitmap Heap Scan on places  (cost=899.63..128793.23 rows=20 width=251) (actual time=10.361..24.149 rows=4595 loops=3)
+                    Filter: (is_active AND st_dwithin(location, '0101000020E6100000E4ED523420255340DB60F25025F82340'::geography, '25000'::double precision, true))
+                    Rows Removed by Filter: 1816
+                    Heap Blocks: exact=3286
+                    Buffers: shared hit=4868 read=96
+                    ->  Bitmap Index Scan on idx_places_location_gist  (cost=0.00..899.62 rows=21228 width=0) (actual time=3.156..3.156 rows=19234 loops=1)
+                          Index Cond: (location && _st_expand('0101000020E6100000E4ED523420255340DB60F25025F82340'::geography, '25000'::double precision))
+                          Buffers: shared hit=322 read=50
+Planning Time: 2.173 ms
+JIT:
+  Functions: 16
+  Options: Inlining false, Optimization false, Expressions true, Deforming true
+  Timing: Generation 1.811 ms, Inlining 0.000 ms, Optimization 1.083 ms, Emission 15.642 ms, Total 18.536 ms
+Execution Time: 56.548 ms

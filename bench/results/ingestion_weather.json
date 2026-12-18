@@ -1,0 +1,95 @@
+{
+  "recorded_at": "2026-12-18T17:30:55+00:00",
+  "commit": "28e9b3c",
+  "machine": {
+    "python": "3.12.16",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+    "cpus": 16,
+    "cpu": "AMD Ryzen 9 270 w/ Radeon 780M Graphics",
+    "memory_gb": 7.4
+  },
+  "job": "weather",
+  "postgres": {
+    "version": "PostgreSQL 16.4 (Debian 16.4-1.pgdg110+2)",
+    "postgis": "3.4.3",
+    "shared_buffers": "128MB",
+    "work_mem": "4MB",
+    "effective_cache_size": "4GB"
+  },
+  "city": "Mumbai",
+  "cells": 112,
+  "runs": [
+    {
+      "run": 1,
+      "mode": "live, recording",
+      "wall_s": 1.04,
+      "http_requests": 1,
+      "http_s": 0.7,
+      "db_and_mapping_s": 0.34,
+      "cells": 112,
+      "rows": 5376,
+      "inserted": 5376,
+      "updated": 0,
+      "unchanged": 0,
+      "pruned": 0,
+      "rows_per_s_end_to_end": 5163.5,
+      "rows_written_per_s_excluding_http": 15621.2,
+      "postgres_row_counters": {
+        "geo_weatherdata": {
+          "ins": 5376,
+          "upd": 0,
+          "del": 0,
+          "live": 5376
+        }
+      }
+    },
+    {
+      "run": 2,
+      "mode": "replay of run 1, same clock",
+      "wall_s": 0.4,
+      "http_requests": 1,
+      "http_s": 0.0,
+      "db_and_mapping_s": 0.4,
+      "cells": 112,
+      "rows": 5376,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 5376,
+      "pruned": 0,
+      "rows_per_s_end_to_end": 13354.5,
+      "rows_written_per_s_excluding_http": null,
+      "postgres_row_counters": {
+        "geo_weatherdata": {
+          "ins": 0,
+          "upd": 0,
+          "del": 0,
+          "live": 5376
+        }
+      }
+    },
+    {
+      "run": 3,
+      "mode": "live again",
+      "wall_s": 1.04,
+      "http_requests": 1,
+      "http_s": 0.66,
+      "db_and_mapping_s": 0.38,
+      "cells": 112,
+      "rows": 5376,
+      "inserted": 0,
+      "updated": 0,
+      "unchanged": 5376,
+      "pruned": 0,
+      "rows_per_s_end_to_end": 5160.3,
+      "rows_written_per_s_excluding_http": null,
+      "postgres_row_counters": {
+        "geo_weatherdata": {
+          "ins": 0,
+          "upd": 0,
+          "del": 0,
+          "live": 5376
+        }
+      }
+    }
+  ]
+}

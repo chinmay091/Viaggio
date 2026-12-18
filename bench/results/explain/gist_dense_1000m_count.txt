@@ -1,0 +1,12 @@
+-- gist, dense, radius 1000 m, count query; the center with the median execution time of 200
+SELECT COUNT(*) AS "__count" FROM "places" WHERE ("places"."is_active" AND ST_DWithin("places"."location", '0101000020e6100000fa17f7d58b3c534058ae1287c7f52040'::geometry, 1000))
+
+Aggregate  (cost=120.15..120.16 rows=1 width=8) (actual time=0.980..0.981 rows=1 loops=1)
+  Buffers: shared hit=524
+  ->  Index Scan using idx_places_location_gist on places  (cost=0.41..120.03 rows=48 width=0) (actual time=0.061..0.956 rows=617 loops=1)
+        Index Cond: (location && _st_expand('0101000020E6100000FA17F7D58B3C534058AE1287C7F52040'::geography, '1000'::double precision))
+        Filter: (is_active AND st_dwithin(location, '0101000020E6100000FA17F7D58B3C534058AE1287C7F52040'::geography, '1000'::double precision, true))
+        Rows Removed by Filter: 134
+        Buffers: shared hit=524
+Planning Time: 2.111 ms
+Execution Time: 1.016 ms

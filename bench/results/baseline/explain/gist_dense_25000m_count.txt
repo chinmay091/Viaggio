@@ -1,0 +1,25 @@
+-- gist, dense, radius 25000 m, count query; the center with the median execution time of 200
+SELECT COUNT(*) AS "__count" FROM "places" WHERE ("places"."is_active" AND ST_DWithin("places"."location", '0101000020e6100000798d02e987125340d0d03fc1c5ea2340'::geometry, 25000))
+
+Finalize Aggregate  (cost=152080.32..152080.33 rows=1 width=8) (actual time=31.383..36.518 rows=1 loops=1)
+  Buffers: shared hit=5097
+  ->  Gather  (cost=152080.11..152080.32 rows=2 width=8) (actual time=26.195..36.488 rows=3 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=5097
+        ->  Partial Aggregate  (cost=151080.11..151080.12 rows=1 width=8) (actual time=11.509..11.511 rows=1 loops=3)
+              Buffers: shared hit=5097
+              ->  Parallel Bitmap Heap Scan on places  (cost=1084.05..151080.06 rows=20 width=0) (actual time=2.090..8.430 rows=7352 loops=3)
+                    Filter: (is_active AND st_dwithin(location, '0101000020E6100000798D02E987125340D0D03FC1C5EA2340'::geography, '25000'::double precision, true))
+                    Rows Removed by Filter: 1232
+                    Heap Blocks: exact=4772
+                    Buffers: shared hit=5097
+                    ->  Bitmap Index Scan on idx_places_location_gist  (cost=0.00..1084.04 rows=25550 width=0) (actual time=5.858..5.859 rows=25754 loops=1)
+                          Index Cond: (location && _st_expand('0101000020E6100000798D02E987125340D0D03FC1C5EA2340'::geography, '25000'::double precision))
+                          Buffers: shared hit=325
+Planning Time: 1.928 ms
+JIT:
+  Functions: 20
+  Options: Inlining false, Optimization false, Expressions true, Deforming true
+  Timing: Generation 1.171 ms, Inlining 0.000 ms, Optimization 1.032 ms, Emission 10.710 ms, Total 12.913 ms
+Execution Time: 37.021 ms

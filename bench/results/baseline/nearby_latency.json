@@ -1,0 +1,875 @@
+{
+  "recorded_at": "2026-12-18T18:16:56+00:00",
+  "commit": "1fcdd97",
+  "machine": {
+    "python": "3.12.16",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+    "cpus": 16,
+    "cpu": "AMD Ryzen 9 270 w/ Radeon 780M Graphics",
+    "memory_gb": 7.4
+  },
+  "postgres": {
+    "version": "PostgreSQL 16.4 (Debian 16.4-1.pgdg110+2)",
+    "postgis": "3.4.3",
+    "shared_buffers": "128MB",
+    "work_mem": "4MB",
+    "effective_cache_size": "4GB"
+  },
+  "dataset": {
+    "active_places": 482645,
+    "centers_file": "bench/results/nearby_centers.json",
+    "centers_per_area": 200
+  },
+  "method": "in-process: _spatial_queryset COUNT + page 1 (20 rows, tags prefetch); one backend per strategy, new for every area x radius; warm-up pass, then one measured pass with strategies interleaved per center; no application cache",
+  "mismatches": [],
+  "cells": [
+    {
+      "area": "dense",
+      "radius_m": 500,
+      "strategy": "gist",
+      "results_per_query": {
+        "min": 18,
+        "p50": 239.0,
+        "max": 957
+      },
+      "db_ms": {
+        "n": 200,
+        "mean": 9.42,
+        "p50": 9.01,
+        "p95": 11.02,
+        "p99": 12.39
+      },
+      "explain": {
+        "count": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 0.44,
+            "p50": 0.41,
+            "p95": 0.71,
+            "p99": 0.8
+          },
+          "planning_ms_p50": 1.805,
+          "shared_hit_blocks_mean": 209.6,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_location_gist": 200
+          },
+          "median_plan": "bench/results/explain/gist_dense_500m_count.txt"
+        },
+        "page": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 0.74,
+            "p50": 0.68,
+            "p95": 1.3,
+            "p99": 1.4
+          },
+          "planning_ms_p50": 1.645,
+          "shared_hit_blocks_mean": 209.6,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_location_gist": 200
+          },
+          "median_plan": "bench/results/explain/gist_dense_500m_page.txt"
+        }
+      }
+    },
+    {
+      "area": "dense",
+      "radius_m": 500,
+      "strategy": "h3",
+      "results_per_query": {
+        "min": 18,
+        "p50": 239.0,
+        "max": 957
+      },
+      "db_ms": {
+        "n": 200,
+        "mean": 11.79,
+        "p50": 8.34,
+        "p95": 33.43,
+        "p99": 35.34
+      },
+      "explain": {
+        "count": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 3.09,
+            "p50": 1.44,
+            "p95": 13.57,
+            "p99": 14.7
+          },
+          "planning_ms_p50": 0.236,
+          "shared_hit_blocks_mean": 460.8,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_h3_res9": 200
+          },
+          "median_plan": "bench/results/explain/h3_dense_500m_count.txt"
+        },
+        "page": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 3.22,
+            "p50": 1.61,
+            "p95": 13.49,
+            "p99": 14.07
+          },
+          "planning_ms_p50": 0.239,
+          "shared_hit_blocks_mean": 462.8,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_h3_res9": 200
+          },
+          "median_plan": "bench/results/explain/h3_dense_500m_page.txt"
+        }
+      },
+      "h3_cover": {
+        "column": "h3_index_res9",
+        "cells": 61
+      }
+    },
+    {
+      "area": "dense",
+      "radius_m": 1000,
+      "strategy": "gist",
+      "results_per_query": {
+        "min": 408,
+        "p50": 574.5,
+        "max": 1424
+      },
+      "db_ms": {
+        "n": 200,
+        "mean": 10.86,
+        "p50": 10.63,
+        "p95": 13.56,
+        "p99": 14.53
+      },
+      "explain": {
+        "count": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 0.87,
+            "p50": 0.8,
+            "p95": 1.59,
+            "p99": 1.88
+          },
+          "planning_ms_p50": 1.87,
+          "shared_hit_blocks_mean": 482.0,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_location_gist": 200
+          },
+          "median_plan": "bench/results/explain/gist_dense_1000m_count.txt"
+        },
+        "page": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 1.57,
+            "p50": 1.43,
+            "p95": 2.85,
+            "p99": 3.27
+          },
+          "planning_ms_p50": 1.757,
+          "shared_hit_blocks_mean": 482.0,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_location_gist": 200
+          },
+          "median_plan": "bench/results/explain/gist_dense_1000m_page.txt"
+        }
+      }
+    },
+    {
+      "area": "dense",
+      "radius_m": 1000,
+      "strategy": "h3",
+      "results_per_query": {
+        "min": 408,
+        "p50": 574.5,
+        "max": 1424
+      },
+      "db_ms": {
+        "n": 200,
+        "mean": 27.05,
+        "p50": 34.26,
+        "p95": 37.24,
+        "p99": 40.13
+      },
+      "explain": {
+        "count": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 10.22,
+            "p50": 13.84,
+            "p95": 16.0,
+            "p99": 17.52
+          },
+          "planning_ms_p50": 0.437,
+          "shared_hit_blocks_mean": 767.2,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_h3_res9": 200
+          },
+          "median_plan": "bench/results/explain/h3_dense_1000m_count.txt"
+        },
+        "page": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 10.35,
+            "p50": 13.67,
+            "p95": 15.55,
+            "p99": 18.0
+          },
+          "planning_ms_p50": 0.449,
+          "shared_hit_blocks_mean": 777.2,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_h3_res9": 200
+          },
+          "median_plan": "bench/results/explain/h3_dense_1000m_page.txt"
+        }
+      },
+      "h3_cover": {
+        "column": "h3_index_res9",
+        "cells": 127
+      }
+    },
+    {
+      "area": "dense",
+      "radius_m": 5000,
+      "strategy": "gist",
+      "results_per_query": {
+        "min": 561,
+        "p50": 3066.0,
+        "max": 11521
+      },
+      "db_ms": {
+        "n": 200,
+        "mean": 31.42,
+        "p50": 22.94,
+        "p95": 59.99,
+        "p99": 62.2
+      },
+      "explain": {
+        "count": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 9.23,
+            "p50": 5.65,
+            "p95": 22.49,
+            "p99": 23.03
+          },
+          "planning_ms_p50": 1.929,
+          "shared_hit_blocks_mean": 1432.2,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_location_gist": 200
+          },
+          "median_plan": "bench/results/explain/gist_dense_5000m_count.txt"
+        },
+        "page": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 13.57,
+            "p50": 9.18,
+            "p95": 28.19,
+            "p99": 29.66
+          },
+          "planning_ms_p50": 1.902,
+          "shared_hit_blocks_mean": 1548.0,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_location_gist": 200
+          },
+          "median_plan": "bench/results/explain/gist_dense_5000m_page.txt"
+        }
+      }
+    },
+    {
+      "area": "dense",
+      "radius_m": 5000,
+      "strategy": "h3",
+      "results_per_query": {
+        "min": 561,
+        "p50": 3066.0,
+        "max": 11521
+      },
+      "db_ms": {
+        "n": 200,
+        "mean": 51.11,
+        "p50": 46.73,
+        "p95": 73.29,
+        "p99": 79.87
+      },
+      "explain": {
+        "count": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 19.81,
+            "p50": 15.36,
+            "p95": 30.32,
+            "p99": 32.34
+          },
+          "planning_ms_p50": 0.716,
+          "shared_hit_blocks_mean": 2855.1,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_h3_res8": 200
+          },
+          "median_plan": "bench/results/explain/h3_dense_5000m_count.txt"
+        },
+        "page": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 22.51,
+            "p50": 23.06,
+            "p95": 35.37,
+            "p99": 36.99
+          },
+          "planning_ms_p50": 0.79,
+          "shared_hit_blocks_mean": 2982.5,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_h3_res8": 200
+          },
+          "median_plan": "bench/results/explain/h3_dense_5000m_page.txt"
+        }
+      },
+      "h3_cover": {
+        "column": "h3_index_res8",
+        "cells": 271
+      }
+    },
+    {
+      "area": "dense",
+      "radius_m": 25000,
+      "strategy": "gist",
+      "results_per_query": {
+        "min": 819,
+        "p50": 16291.5,
+        "max": 37306
+      },
+      "db_ms": {
+        "n": 200,
+        "mean": 93.49,
+        "p50": 100.41,
+        "p95": 125.74,
+        "p99": 132.97
+      },
+      "explain": {
+        "count": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 36.41,
+            "p50": 36.84,
+            "p95": 48.0,
+            "p99": 51.56
+          },
+          "planning_ms_p50": 1.942,
+          "shared_hit_blocks_mean": 3731.8,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_location_gist": 200
+          },
+          "median_plan": "bench/results/explain/gist_dense_25000m_count.txt"
+        },
+        "page": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 47.84,
+            "p50": 52.23,
+            "p95": 70.91,
+            "p99": 74.7
+          },
+          "planning_ms_p50": 1.941,
+          "shared_hit_blocks_mean": 3956.3,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_location_gist": 200
+          },
+          "median_plan": "bench/results/explain/gist_dense_25000m_page.txt"
+        }
+      }
+    },
+    {
+      "area": "dense",
+      "radius_m": 25000,
+      "strategy": "h3",
+      "results_per_query": {
+        "min": 819,
+        "p50": 16291.5,
+        "max": 37306
+      },
+      "db_ms": {
+        "n": 200,
+        "mean": 281.91,
+        "p50": 243.44,
+        "p95": 429.63,
+        "p99": 443.58
+      },
+      "explain": {
+        "count": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 65.59,
+            "p50": 65.36,
+            "p95": 78.27,
+            "p99": 82.67
+          },
+          "planning_ms_p50": 8.45,
+          "shared_hit_blocks_mean": 15271.8,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_h3_res8": 200
+          },
+          "median_plan": "bench/results/explain/h3_dense_25000m_count.txt"
+        },
+        "page": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 155.08,
+            "p50": 124.46,
+            "p95": 268.06,
+            "p99": 289.8
+          },
+          "planning_ms_p50": 8.42,
+          "shared_hit_blocks_mean": 15391.7,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_h3_res8": 200
+          },
+          "median_plan": "bench/results/explain/h3_dense_25000m_page.txt"
+        }
+      },
+      "h3_cover": {
+        "column": "h3_index_res8",
+        "cells": 3781
+      }
+    },
+    {
+      "area": "sparse",
+      "radius_m": 500,
+      "strategy": "gist",
+      "results_per_query": {
+        "min": 1,
+        "p50": 1.0,
+        "max": 4
+      },
+      "db_ms": {
+        "n": 200,
+        "mean": 6.62,
+        "p50": 6.49,
+        "p95": 8.0,
+        "p99": 8.83
+      },
+      "explain": {
+        "count": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 0.07,
+            "p50": 0.07,
+            "p95": 0.11,
+            "p99": 0.16
+          },
+          "planning_ms_p50": 1.758,
+          "shared_hit_blocks_mean": 11.5,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_location_gist": 200
+          },
+          "median_plan": "bench/results/explain/gist_sparse_500m_count.txt"
+        },
+        "page": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 0.08,
+            "p50": 0.07,
+            "p95": 0.12,
+            "p99": 0.15
+          },
+          "planning_ms_p50": 1.69,
+          "shared_hit_blocks_mean": 11.5,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_location_gist": 200
+          },
+          "median_plan": "bench/results/explain/gist_sparse_500m_page.txt"
+        }
+      }
+    },
+    {
+      "area": "sparse",
+      "radius_m": 500,
+      "strategy": "h3",
+      "results_per_query": {
+        "min": 1,
+        "p50": 1.0,
+        "max": 4
+      },
+      "db_ms": {
+        "n": 200,
+        "mean": 4.14,
+        "p50": 4.03,
+        "p95": 5.05,
+        "p99": 5.89
+      },
+      "explain": {
+        "count": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 0.22,
+            "p50": 0.21,
+            "p95": 0.25,
+            "p99": 0.33
+          },
+          "planning_ms_p50": 0.217,
+          "shared_hit_blocks_mean": 185.8,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_h3_res9": 200
+          },
+          "median_plan": "bench/results/explain/h3_sparse_500m_count.txt"
+        },
+        "page": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 0.21,
+            "p50": 0.2,
+            "p95": 0.26,
+            "p99": 0.32
+          },
+          "planning_ms_p50": 0.215,
+          "shared_hit_blocks_mean": 185.8,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_h3_res9": 200
+          },
+          "median_plan": "bench/results/explain/h3_sparse_500m_page.txt"
+        }
+      },
+      "h3_cover": {
+        "column": "h3_index_res9",
+        "cells": 61
+      }
+    },
+    {
+      "area": "sparse",
+      "radius_m": 1000,
+      "strategy": "gist",
+      "results_per_query": {
+        "min": 1,
+        "p50": 2.0,
+        "max": 4
+      },
+      "db_ms": {
+        "n": 200,
+        "mean": 7.75,
+        "p50": 7.5,
+        "p95": 9.69,
+        "p99": 11.08
+      },
+      "explain": {
+        "count": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 0.08,
+            "p50": 0.08,
+            "p95": 0.14,
+            "p99": 0.18
+          },
+          "planning_ms_p50": 1.815,
+          "shared_hit_blocks_mean": 12.9,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_location_gist": 200
+          },
+          "median_plan": "bench/results/explain/gist_sparse_1000m_count.txt"
+        },
+        "page": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 0.09,
+            "p50": 0.09,
+            "p95": 0.16,
+            "p99": 0.19
+          },
+          "planning_ms_p50": 1.774,
+          "shared_hit_blocks_mean": 12.9,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_location_gist": 200
+          },
+          "median_plan": "bench/results/explain/gist_sparse_1000m_page.txt"
+        }
+      }
+    },
+    {
+      "area": "sparse",
+      "radius_m": 1000,
+      "strategy": "h3",
+      "results_per_query": {
+        "min": 1,
+        "p50": 2.0,
+        "max": 4
+      },
+      "db_ms": {
+        "n": 200,
+        "mean": 6.28,
+        "p50": 6.04,
+        "p95": 8.22,
+        "p99": 9.09
+      },
+      "explain": {
+        "count": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 0.41,
+            "p50": 0.41,
+            "p95": 0.53,
+            "p99": 0.58
+          },
+          "planning_ms_p50": 0.425,
+          "shared_hit_blocks_mean": 365.4,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_h3_res9": 200
+          },
+          "median_plan": "bench/results/explain/h3_sparse_1000m_count.txt"
+        },
+        "page": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 0.41,
+            "p50": 0.41,
+            "p95": 0.56,
+            "p99": 0.68
+          },
+          "planning_ms_p50": 0.408,
+          "shared_hit_blocks_mean": 365.4,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_h3_res9": 200
+          },
+          "median_plan": "bench/results/explain/h3_sparse_1000m_page.txt"
+        }
+      },
+      "h3_cover": {
+        "column": "h3_index_res9",
+        "cells": 127
+      }
+    },
+    {
+      "area": "sparse",
+      "radius_m": 5000,
+      "strategy": "gist",
+      "results_per_query": {
+        "min": 1,
+        "p50": 13.5,
+        "max": 1698
+      },
+      "db_ms": {
+        "n": 200,
+        "mean": 8.37,
+        "p50": 7.89,
+        "p95": 10.75,
+        "p99": 14.39
+      },
+      "explain": {
+        "count": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 0.32,
+            "p50": 0.12,
+            "p95": 0.73,
+            "p99": 1.82
+          },
+          "planning_ms_p50": 1.805,
+          "shared_hit_blocks_mean": 54.7,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_location_gist": 200
+          },
+          "median_plan": "bench/results/explain/gist_sparse_5000m_count.txt"
+        },
+        "page": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 0.39,
+            "p50": 0.14,
+            "p95": 1.0,
+            "p99": 3.99
+          },
+          "planning_ms_p50": 1.702,
+          "shared_hit_blocks_mean": 54.9,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_location_gist": 200
+          },
+          "median_plan": "bench/results/explain/gist_sparse_5000m_page.txt"
+        }
+      }
+    },
+    {
+      "area": "sparse",
+      "radius_m": 5000,
+      "strategy": "h3",
+      "results_per_query": {
+        "min": 1,
+        "p50": 13.5,
+        "max": 1698
+      },
+      "db_ms": {
+        "n": 200,
+        "mean": 37.07,
+        "p50": 36.46,
+        "p95": 39.21,
+        "p99": 42.92
+      },
+      "explain": {
+        "count": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 14.35,
+            "p50": 14.12,
+            "p95": 15.95,
+            "p99": 16.95
+          },
+          "planning_ms_p50": 0.734,
+          "shared_hit_blocks_mean": 853.2,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_h3_res8": 200
+          },
+          "median_plan": "bench/results/explain/h3_sparse_5000m_count.txt"
+        },
+        "page": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 14.32,
+            "p50": 14.12,
+            "p95": 15.85,
+            "p99": 16.47
+          },
+          "planning_ms_p50": 0.808,
+          "shared_hit_blocks_mean": 883.2,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_h3_res8": 200
+          },
+          "median_plan": "bench/results/explain/h3_sparse_5000m_page.txt"
+        }
+      },
+      "h3_cover": {
+        "column": "h3_index_res8",
+        "cells": 271
+      }
+    },
+    {
+      "area": "sparse",
+      "radius_m": 25000,
+      "strategy": "gist",
+      "results_per_query": {
+        "min": 14,
+        "p50": 501.0,
+        "max": 31809
+      },
+      "db_ms": {
+        "n": 200,
+        "mean": 31.2,
+        "p50": 11.44,
+        "p95": 75.39,
+        "p99": 88.08
+      },
+      "explain": {
+        "count": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 10.61,
+            "p50": 0.98,
+            "p95": 30.91,
+            "p99": 38.12
+          },
+          "planning_ms_p50": 1.897,
+          "shared_hit_blocks_mean": 612.2,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_location_gist": 200
+          },
+          "median_plan": "bench/results/explain/gist_sparse_25000m_count.txt"
+        },
+        "page": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 11.31,
+            "p50": 1.56,
+            "p95": 32.89,
+            "p99": 45.35
+          },
+          "planning_ms_p50": 1.845,
+          "shared_hit_blocks_mean": 635.6,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_location_gist": 200
+          },
+          "median_plan": "bench/results/explain/gist_sparse_25000m_page.txt"
+        }
+      }
+    },
+    {
+      "area": "sparse",
+      "radius_m": 25000,
+      "strategy": "h3",
+      "results_per_query": {
+        "min": 14,
+        "p50": 501.0,
+        "max": 31809
+      },
+      "db_ms": {
+        "n": 200,
+        "mean": 199.27,
+        "p50": 206.14,
+        "p95": 292.19,
+        "p99": 319.31
+      },
+      "explain": {
+        "count": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 58.05,
+            "p50": 57.28,
+            "p95": 62.34,
+            "p99": 72.97
+          },
+          "planning_ms_p50": 8.822,
+          "shared_hit_blocks_mean": 12378.5,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_h3_res8": 200
+          },
+          "median_plan": "bench/results/explain/h3_sparse_25000m_count.txt"
+        },
+        "page": {
+          "exec_ms": {
+            "n": 200,
+            "mean": 75.01,
+            "p50": 56.98,
+            "p95": 131.56,
+            "p99": 156.79
+          },
+          "planning_ms_p50": 8.773,
+          "shared_hit_blocks_mean": 12420.2,
+          "shared_read_blocks_mean": 0.0,
+          "indexes_used": {
+            "idx_places_h3_res8": 200
+          },
+          "median_plan": "bench/results/explain/h3_sparse_25000m_page.txt"
+        }
+      },
+      "h3_cover": {
+        "column": "h3_index_res8",
+        "cells": 3781
+      }
+    }
+  ]
+}

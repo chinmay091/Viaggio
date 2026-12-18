@@ -137,3 +137,9 @@ Both jobs read "nothing exists yet" and inserted the same places. The determinis
 second insert fail on `places_slug_key`, and its batch rolled back, so no duplicates were stored.
 With the lock restored, the test passes. `test_without_the_lock_the_constraint_and_batch_transaction_still_hold`
 keeps that failure mode in the suite: it removes the lock and forces the interleaving with a barrier.
+
+## Measured
+
+On 482,645 OpenStreetMap places, a first run created every place in 268 s and an identical second
+run wrote nothing, by Postgres's own row counters; the same holds for 5,376 weather and 5,376
+air-quality rows. Method and numbers: [BENCHMARKS.md, section 1](BENCHMARKS.md#1-ingestion).

@@ -1,0 +1,19 @@
+-- gist, dense, radius 5000 m, page query; the center with the median execution time of 200
+SELECT "places"."id", "places"."created_at", "places"."updated_at", "places"."name", "places"."normalized_name", "places"."slug", "places"."category", "places"."subcategory", "places"."description", "places"."address", "places"."city", "places"."region", "places"."country", "places"."postal_code", "places"."location", "places"."h3_index_res8", "places"."h3_index_res9", "places"."rating", "places"."review_count", "places"."price_level", "places"."phone", "places"."website", "places"."opening_hours", "places"."photos", "places"."metadata", "places"."is_active", "places"."verified", ST_Distance("places"."location", '0101000020e6100000824f1839b0115440daa78878902f2a40'::geography) AS "distance_m" FROM "places" WHERE ("places"."is_active" AND ST_DWithin("places"."location", '0101000020e6100000824f1839b0115440daa78878902f2a40'::geometry, 5000)) ORDER BY 28 ASC, "places"."id" ASC LIMIT 20
+
+Limit  (cost=12004.55..12004.60 rows=20 width=251) (actual time=6.720..6.723 rows=20 loops=1)
+  Buffers: shared hit=794
+  ->  Sort  (cost=12004.55..12004.67 rows=48 width=251) (actual time=6.719..6.720 rows=20 loops=1)
+        Sort Key: (st_distance(location, '0101000020E6100000824F1839B0115440DAA78878902F2A40'::geography, true)), id
+        Sort Method: top-N heapsort  Memory: 35kB
+        Buffers: shared hit=794
+        ->  Bitmap Heap Scan on places  (cost=33.81..12003.28 rows=48 width=251) (actual time=0.349..5.823 rows=2922 loops=1)
+              Filter: (is_active AND st_dwithin(location, '0101000020E6100000824F1839B0115440DAA78878902F2A40'::geography, '5000'::double precision, true))
+              Rows Removed by Filter: 447
+              Heap Blocks: exact=745
+              Buffers: shared hit=794
+              ->  Bitmap Index Scan on idx_places_location_gist  (cost=0.00..33.80 rows=719 width=0) (actual time=0.286..0.286 rows=3369 loops=1)
+                    Index Cond: (location && _st_expand('0101000020E6100000824F1839B0115440DAA78878902F2A40'::geography, '5000'::double precision))
+                    Buffers: shared hit=49
+Planning Time: 2.015 ms
+Execution Time: 6.771 ms

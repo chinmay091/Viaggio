@@ -1,0 +1,16 @@
+-- gist, sparse, radius 5000 m, page query; the center with the median execution time of 200
+SELECT "places"."id", "places"."created_at", "places"."updated_at", "places"."name", "places"."normalized_name", "places"."slug", "places"."category", "places"."subcategory", "places"."description", "places"."address", "places"."city", "places"."region", "places"."country", "places"."postal_code", "places"."location", "places"."h3_index_res8", "places"."h3_index_res9", "places"."rating", "places"."review_count", "places"."price_level", "places"."phone", "places"."website", "places"."opening_hours", "places"."photos", "places"."metadata", "places"."is_active", "places"."verified", ST_Distance("places"."location", '0101000020e61000004684358419665340f04284c99ebc3140'::geography) AS "distance_m" FROM "places" WHERE ("places"."is_active" AND ST_DWithin("places"."location", '0101000020e61000004684358419665340f04284c99ebc3140'::geometry, 5000)) ORDER BY 28 ASC, "places"."id" ASC LIMIT 20
+
+Limit  (cost=985.59..985.64 rows=20 width=251) (actual time=0.148..0.149 rows=6 loops=1)
+  Buffers: shared hit=26
+  ->  Sort  (cost=985.59..985.71 rows=48 width=251) (actual time=0.146..0.147 rows=6 loops=1)
+        Sort Key: (st_distance(location, '0101000020E61000004684358419665340F04284C99EBC3140'::geography, true)), id
+        Sort Method: quicksort  Memory: 26kB
+        Buffers: shared hit=26
+        ->  Index Scan using idx_places_location_gist on places  (cost=0.41..984.31 rows=48 width=251) (actual time=0.054..0.137 rows=6 loops=1)
+              Index Cond: (location && _st_expand('0101000020E61000004684358419665340F04284C99EBC3140'::geography, '5000'::double precision))
+              Filter: (is_active AND st_dwithin(location, '0101000020E61000004684358419665340F04284C99EBC3140'::geography, '5000'::double precision, true))
+              Rows Removed by Filter: 3
+              Buffers: shared hit=26
+Planning Time: 1.924 ms
+Execution Time: 0.178 ms

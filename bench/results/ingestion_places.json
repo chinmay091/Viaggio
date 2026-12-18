@@ -1,0 +1,77 @@
+{
+  "recorded_at": "2026-12-18T17:30:19+00:00",
+  "commit": "28e9b3c",
+  "machine": {
+    "python": "3.12.16",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+    "cpus": 16,
+    "cpu": "AMD Ryzen 9 270 w/ Radeon 780M Graphics",
+    "memory_gb": 7.4
+  },
+  "job": "places",
+  "postgres": {
+    "version": "PostgreSQL 16.4 (Debian 16.4-1.pgdg110+2)",
+    "postgis": "3.4.3",
+    "shared_buffers": "128MB",
+    "work_mem": "4MB",
+    "effective_cache_size": "4GB"
+  },
+  "fixture": "/bench/data/osm_pois.json",
+  "unique_elements": 482645,
+  "parse_s": 3.83,
+  "places_before_run1": 0,
+  "runs": [
+    {
+      "run": 1,
+      "status": "completed",
+      "wall_s": 268.27,
+      "created": 482645,
+      "updated": 0,
+      "unchanged": 0,
+      "skipped": 0,
+      "errors": 0,
+      "elements_per_s": 1799.1,
+      "created_per_s": 1799.1,
+      "postgres_row_counters": {
+        "places": {
+          "ins": 482645,
+          "upd": 0,
+          "del": 0,
+          "live": 482150
+        },
+        "place_sources": {
+          "ins": 482645,
+          "upd": 0,
+          "del": 0,
+          "live": 483666
+        }
+      }
+    },
+    {
+      "run": 2,
+      "status": "completed",
+      "wall_s": 92.54,
+      "created": 0,
+      "updated": 0,
+      "unchanged": 482645,
+      "skipped": 0,
+      "errors": 0,
+      "elements_per_s": 5215.8,
+      "created_per_s": 0.0,
+      "postgres_row_counters": {
+        "places": {
+          "ins": 0,
+          "upd": 0,
+          "del": 0,
+          "live": 482150
+        },
+        "place_sources": {
+          "ins": 0,
+          "upd": 0,
+          "del": 0,
+          "live": 483666
+        }
+      }
+    }
+  ]
+}

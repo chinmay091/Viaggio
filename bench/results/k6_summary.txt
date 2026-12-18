@@ -1,0 +1,12 @@
+gist_dense_r1000_vus1 measured=2000 p50=14.9ms p95=19.7ms p99=24.1ms failed=0.00% run=35.1s
+h3_dense_r1000_vus1 measured=2000 p50=38.0ms p95=42.7ms p99=48.9ms failed=0.00% run=68.3s
+gist_sparse_r1000_vus1 measured=2000 p50=10.3ms p95=12.7ms p99=15.0ms failed=0.00% run=23.7s
+h3_sparse_r1000_vus1 measured=2000 p50=8.9ms p95=11.1ms p99=12.3ms failed=0.00% run=20.7s
+gist_dense_r1000_vus10 measured=2000 p50=42.2ms p95=54.4ms p99=67.3ms failed=0.00% run=9.8s
+h3_dense_r1000_vus10 measured=2000 p50=82.9ms p95=107.3ms p99=120.5ms failed=0.00% run=18.0s
+gist_sparse_r1000_vus10 measured=2000 p50=32.0ms p95=40.3ms p99=44.7ms failed=0.00% run=6.9s
+h3_sparse_r1000_vus10 measured=2000 p50=26.2ms p95=36.8ms p99=41.4ms failed=0.00% run=5.9s
+gist_dense_r25000_vus10 measured=2000 p50=213.6ms p95=283.2ms p99=332.7ms failed=0.00% run=46.0s
+h3_dense_r25000_vus10 measured=2000 p50=533.1ms p95=640.4ms p99=686.4ms failed=0.00% run=112.2s
+gist_sparse_r25000_vus10 measured=2000 p50=61.1ms p95=115.2ms p99=150.5ms failed=0.00% run=14.6s
+h3_sparse_r25000_vus10 measured=2000 p50=414.7ms p95=504.3ms p99=538.5ms failed=0.00% run=88.0s
