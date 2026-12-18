@@ -52,3 +52,48 @@ class RecommendationResponseSerializer(serializers.Serializer):
 
     job = RecommendationJobSerializer()
     recommendations = RecommendationItemSerializer(many=True)
+
+
+class WeatherNowSerializer(serializers.Serializer):
+    timestamp = serializers.DateTimeField()
+    temperature_c = serializers.DecimalField(max_digits=5, decimal_places=2, allow_null=True)
+    precipitation_probability = serializers.DecimalField(max_digits=5, decimal_places=2, allow_null=True)
+    precipitation_mm = serializers.DecimalField(max_digits=6, decimal_places=2, allow_null=True)
+    weather_code = serializers.IntegerField(allow_null=True)
+
+
+class AirQualityNowSerializer(serializers.Serializer):
+    timestamp = serializers.DateTimeField()
+    us_aqi = serializers.IntegerField(allow_null=True)
+
+
+class ConditionsSerializer(serializers.Serializer):
+    """The current hour where the user is. Both blocks are null when nothing is stored."""
+
+    weather = WeatherNowSerializer(allow_null=True)
+    air_quality = AirQualityNowSerializer(source="air", allow_null=True)
+    outdoor_ok = serializers.BooleanField(allow_null=True)
+    problems = serializers.ListField(child=serializers.CharField())
+
+
+class NextStopSerializer(serializers.Serializer):
+    place = PlaceListSerializer()
+    walk_minutes = serializers.IntegerField()
+    hours = serializers.ChoiceField(
+        choices=["listed", "assumed"],
+        help_text="listed: the place's own OpenStreetMap hours; assumed: typical hours for its kind",
+    )
+    open_until = serializers.DateTimeField(allow_null=True, help_text="Listed hours only; null when open 24 hours")
+    score = serializers.DecimalField(max_digits=5, decimal_places=2)
+    reasons = serializers.ListField(child=serializers.CharField())
+
+
+class NextStopsSerializer(serializers.Serializer):
+    """GET /recommendations/next/."""
+
+    generated_at = serializers.DateTimeField()
+    radius_m = serializers.FloatField()
+    conditions = ConditionsSerializer()
+    considered = serializers.IntegerField(help_text="Visitable places within the radius that were scored")
+    left_out_closed = serializers.IntegerField(help_text="Of those, closed on arrival or within 30 minutes after")
+    results = NextStopSerializer(many=True)

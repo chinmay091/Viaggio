@@ -35,8 +35,10 @@ from apps.places.views import (
 
 from .llm.base import get_llm_provider
 from .models import Recommendation, RecommendationJob
-from .scoring import fetch_candidates
+from .next_stop import STAY_MINUTES, rank_next_stops
+from .scoring import _preferences_for, fetch_candidates
 from .serializers import (
+    NextStopsSerializer,
     RecommendationItemSerializer,
     RecommendationJobSerializer,
     RecommendationResponseSerializer,
@@ -65,6 +67,22 @@ TOP_N_PARAM = OpenApiParameter(
     "top_n", OpenApiTypes.INT, location=OpenApiParameter.QUERY,
     description=f"Maximum number of recommendations (default {DEFAULT_TOP_N}, clamped 1-{MAX_TOP_N})",
 )
+#: next/ is on foot: the radius defaults to the user's max walking distance.
+MIN_WALK_RADIUS_M = 100
+MAX_WALK_RADIUS_M = 5000
+
+WALK_RADIUS_PARAM = OpenApiParameter(
+    "radius_m", OpenApiTypes.FLOAT, location=OpenApiParameter.QUERY,
+    description=(
+        "Walking radius in meters (default: the user's max walking distance, 2000 for new users; "
+        f"clamped {MIN_WALK_RADIUS_M}-{MAX_WALK_RADIUS_M})"
+    ),
+)
+EXCLUDE_PARAM = OpenApiParameter(
+    "exclude", OpenApiTypes.UUID, location=OpenApiParameter.QUERY,
+    description="A place to leave out, usually the one the user is at",
+)
+
 ASYNC_RESPONSE_SCHEMA = {
     "type": "object",
     "properties": {
@@ -84,6 +102,30 @@ def _top_n_from_params(params) -> int:
     except (TypeError, ValueError):
         raise ValidationError({"top_n": "A valid integer is required."})
     return max(1, min(MAX_TOP_N, top_n))
+
+
+def _walk_radius_from_params(params, default: float) -> float:
+    raw = params.get("radius_m", "")
+    if raw is None or not str(raw).strip():
+        value = float(default)
+    else:
+        try:
+            value = float(str(raw))
+        except (TypeError, ValueError):
+            raise ValidationError({"radius_m": "A valid number is required."})
+        if value != value:  # NaN
+            raise ValidationError({"radius_m": "A valid number is required."})
+    return max(MIN_WALK_RADIUS_M, min(MAX_WALK_RADIUS_M, value))
+
+
+def _exclude_from_params(params):
+    raw = params.get("exclude", "")
+    if raw is None or not str(raw).strip():
+        return None
+    try:
+        return uuid_lib.UUID(str(raw))
+    except ValueError:
+        raise ValidationError({"exclude": "A valid place id (UUID) is required."})
 
 
 def _job_for_user(request, job_id) -> RecommendationJob:
@@ -181,3 +223,33 @@ class RecommendationJobView(APIView):
         job = _job_for_user(request, job_id)
         return Response(_job_payload(job))
 
+
+
+class NextStopView(APIView):
+    """GET /api/v1/recommendations/next/"""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        parameters=[LAT_PARAM, LNG_PARAM, WALK_RADIUS_PARAM, TOP_N_PARAM, EXCLUDE_PARAM],
+        responses=NextStopsSerializer,
+        summary="Where to go next, near you, right now",
+        description=(
+            "Places worth visiting within walking distance that will be open when you get there "
+            f"and for at least {STAY_MINUTES} minutes after, ranked by distance, listed opening "
+            "hours, the current weather and air quality, and your preferences. Synchronous; "
+            "nothing is stored. `conditions` is null-filled when no weather or air quality is "
+            "stored for the area, and then it does not affect the order."
+        ),
+    )
+    def get(self, request):
+        anchor = _center_from_params(request.query_params)
+        default_radius = _preferences_for(request.user)["max_walking_distance_m"]
+        result = rank_next_stops(
+            request.user,
+            anchor,
+            radius_m=_walk_radius_from_params(request.query_params, default_radius),
+            top_n=_top_n_from_params(request.query_params),
+            exclude=_exclude_from_params(request.query_params),
+        )
+        return Response(NextStopsSerializer(result).data)
