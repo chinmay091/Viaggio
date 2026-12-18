@@ -165,7 +165,7 @@ docker compose exec web python -m pytest
 ```
 
 The suite runs against a real PostGIS database (Django creates and drops `test_viaggio`):
-566 tests: 98 on the three ingestion jobs (duplicate delivery, overlapping runs, a run dying halfway,
+568 tests: 98 on the three ingestion jobs (duplicate delivery, overlapping runs, a run dying halfway,
 upstream timeouts, HTTP 429 and partial responses) and 54 on where to go next (opening hours, weather,
 air quality, preferences, the API contract).
 CI runs the same suite on every push: [.github/workflows/ci.yml](.github/workflows/ci.yml).
