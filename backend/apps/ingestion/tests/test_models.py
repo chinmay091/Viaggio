@@ -5,7 +5,6 @@ Tests for IngestionJob model (P2-F1).
 import uuid
 import pytest
 from django.core.exceptions import ValidationError
-from django.utils import timezone
 
 from apps.ingestion.models import IngestionJob
 from apps.places.models import PlaceSource

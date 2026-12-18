@@ -20,7 +20,7 @@ from apps.places.factories import (
     SourceFactory,
     TagFactory,
 )
-from apps.places.models import Place, PlaceSource
+from apps.places.models import PlaceSource
 
 pytestmark = pytest.mark.django_db
 
@@ -110,7 +110,7 @@ class TestPlaceSource:
         assert source.place is not None
 
     def test_duplicate_provider_id_raises_integrity_error(self):
-        first = SourceFactory(provider="OVERTURE", provider_id="poi.duplicate.1")
+        SourceFactory(provider="OVERTURE", provider_id="poi.duplicate.1")
         with pytest.raises(IntegrityError):
             with transaction.atomic():
                 SourceFactory(place=PlaceFactory(), provider="OVERTURE", provider_id="poi.duplicate.1")

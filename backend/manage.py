@@ -7,9 +7,7 @@ from pathlib import Path
 
 def main():
     """Run administrative tasks."""
-    # Ensure apps directory is in Python path
     base_dir = Path(__file__).resolve().parent
-    sys.path.insert(0, str(base_dir / "apps"))
     sys.path.insert(0, str(base_dir))
 
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.development")

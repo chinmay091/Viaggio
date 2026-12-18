@@ -54,14 +54,13 @@ services:
       # In-container service hosts (.env targets the Windows host, not the container)
       - POSTGRES_HOST=postgres
       - POSTGRES_PORT=5432
-      - CHANNELS_REDIS_URL=redis://redis:6379/3
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
 
-  # F7 — production web: daphne ASGI server (HTTP + WS in one process) with
+  # F7 — production web: daphne ASGI server with
   # config.settings.production. The dev `web` (runserver) above stays the default.
   # Start with:
   #   docker compose --profile prod up --build --scale web=0
@@ -91,7 +90,6 @@ services:
       # In-container service hosts (.env targets the Windows host, not the container)
       - POSTGRES_HOST=postgres
       - POSTGRES_PORT=5432
-      - CHANNELS_REDIS_URL=redis://redis:6379/3
     depends_on:
       postgres:
         condition: service_healthy
@@ -117,7 +115,6 @@ services:
       # In-container service hosts (.env targets the Windows host, not the container)
       - POSTGRES_HOST=postgres
       - POSTGRES_PORT=5432
-      - CHANNELS_REDIS_URL=redis://redis:6379/3
     depends_on:
       postgres:
         condition: service_healthy
@@ -143,7 +140,6 @@ services:
       # In-container service hosts (.env targets the Windows host, not the container)
       - POSTGRES_HOST=postgres
       - POSTGRES_PORT=5432
-      - CHANNELS_REDIS_URL=redis://redis:6379/3
     depends_on:
       postgres:
         condition: service_healthy
@@ -187,7 +183,6 @@ services:
       - REDIS_URL=redis://redis:6379/5
       - CELERY_BROKER_URL=redis://redis:6379/6
       - CELERY_RESULT_BACKEND=redis://redis:6379/6
-      - CHANNELS_REDIS_URL=redis://redis:6379/7
       - PROMETHEUS_MULTIPROC_DIR=/tmp/prometheus
     depends_on:
       postgres:

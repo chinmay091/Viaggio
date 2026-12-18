@@ -39,7 +39,6 @@ AUTH_USER_MODEL = "accounts.User"
 
 # Application definition
 DJANGO_APPS = [
-    "daphne",  # Must be first for ASGI/Channels
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -48,16 +47,12 @@ DJANGO_APPS = [
     "django.contrib.staticfiles",
 ]
 
-# Conditionally add GeoDjango if available
-USE_SQLITE = os.environ.get("USE_SQLITE", "False").lower() in ("true", "1", "yes")
-if not USE_SQLITE:
-    DJANGO_APPS.append("django.contrib.gis")
+DJANGO_APPS.append("django.contrib.gis")
 
 THIRD_PARTY_APPS = [
     "rest_framework",
     "rest_framework_simplejwt",
     "corsheaders",
-    "channels",
     "drf_spectacular",
 ]
 
@@ -72,7 +67,6 @@ LOCAL_APPS = [
     "apps.bookings.apps.BookingsConfig",
     "apps.restaurants.apps.RestaurantsConfig",
     "apps.hotels.apps.HotelsConfig",
-    "apps.trips.apps.TripsConfig",
     "apps.ingestion.apps.IngestionConfig",
     "apps.notifications.apps.NotificationsConfig",
 ]
@@ -112,38 +106,29 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = "config.wsgi.application"
-ASGI_APPLICATION = "config.asgi.application"
 
 # Database Configuration
-if USE_SQLITE:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
-        }
-    }
-else:
-    db_name = os.environ.get("POSTGRES_DB", "viaggio")
-    db_user = os.environ.get("POSTGRES_USER", "viaggio_user")
-    db_password = os.environ.get("POSTGRES_PASSWORD", "viaggio_password")
-    db_host = os.environ.get("POSTGRES_HOST", "localhost")
-    db_port = os.environ.get("POSTGRES_PORT", "5432")
+db_name = os.environ.get("POSTGRES_DB", "viaggio")
+db_user = os.environ.get("POSTGRES_USER", "viaggio_user")
+db_password = os.environ.get("POSTGRES_PASSWORD", "viaggio_password")
+db_host = os.environ.get("POSTGRES_HOST", "localhost")
+db_port = os.environ.get("POSTGRES_PORT", "5432")
 
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.contrib.gis.db.backends.postgis",
-            "NAME": db_name,
-            "USER": db_user,
-            "PASSWORD": db_password,
-            "HOST": db_host,
-            "PORT": db_port,
-            "CONN_MAX_AGE": 60,
-            # JIT compiles any query whose estimated cost passes jit_above_cost. For
-            # this app's short queries that is pure overhead: a 25 km near/ in a dense
-            # city spent 13-19 ms per query compiling (BENCHMARKS.md, section 4).
-            "OPTIONS": {"options": "-c jit=off"},
-        }
+DATABASES = {
+    "default": {
+        "ENGINE": "django.contrib.gis.db.backends.postgis",
+        "NAME": db_name,
+        "USER": db_user,
+        "PASSWORD": db_password,
+        "HOST": db_host,
+        "PORT": db_port,
+        "CONN_MAX_AGE": 60,
+        # JIT compiles any query whose estimated cost passes jit_above_cost. For
+        # this app's short queries that is pure overhead: a 25 km near/ in a dense
+        # city spent 13-19 ms per query compiling (BENCHMARKS.md, section 4).
+        "OPTIONS": {"options": "-c jit=off"},
     }
+}
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -226,17 +211,6 @@ CACHES = {
             "db": "0",
         },
     }
-}
-
-# Django Channels (Channel Layer)
-CHANNELS_REDIS_URL = os.environ.get("CHANNELS_REDIS_URL", "redis://localhost:6379/3")
-CHANNEL_LAYERS = {
-    "default": {
-        "BACKEND": "channels_redis.core.RedisChannelLayer",
-        "CONFIG": {
-            "hosts": [CHANNELS_REDIS_URL],
-        },
-    },
 }
 
 # Celery Configuration

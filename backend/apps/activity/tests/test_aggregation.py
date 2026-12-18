@@ -22,11 +22,10 @@ import zoneinfo
 
 import pytest
 from django.contrib.gis.geos import Point
-from django.utils import timezone
 
 from apps.accounts.factories import UserFactory
 from apps.activity.factories import ActivityAggregateFactory, UserActivityFactory
-from apps.activity.models import ActivityAggregate, HistoricalBaseline, UserActivity
+from apps.activity.models import ActivityAggregate, HistoricalBaseline
 from apps.activity.services import aggregate_activity, recompute_baselines
 from apps.activity.tasks import aggregate_hourly, recompute_baselines_task
 from apps.places.factories import PlaceFactory

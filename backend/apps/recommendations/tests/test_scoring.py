@@ -25,7 +25,6 @@ from apps.places.models import Place
 from apps.recommendations.scoring import (
     MAX_REASONS,
     fetch_candidates,
-    pulse_busy_cells,
     pulse_cells,
     score_candidates,
     score_place,
@@ -188,7 +187,7 @@ def test_rating_scale_including_null(rating, expected):
 
 
 @pytest.mark.django_db
-def test_pulse_busy_cells_single_lookup():
+def test_pulse_cells_busy_single_lookup():
     """One grid_disk + two queries per job: only z >= 2.0 in the current bucket."""
     cell_busy = h3.latlng_to_cell(ANCHOR_LAT, ANCHOR_LNG, 8)
     ring = h3.grid_ring(cell_busy, 1)
@@ -222,7 +221,7 @@ def test_pulse_busy_cells_single_lookup():
         time_bucket_minutes=stale_bucket.hour * 60 + stale_bucket.minute,
     )
 
-    assert pulse_busy_cells(ANCHOR, 10000.0, now=bucket) == {cell_busy}
+    assert pulse_cells(ANCHOR, 10000.0, now=bucket).busy == {cell_busy}
 
 
 @pytest.mark.django_db

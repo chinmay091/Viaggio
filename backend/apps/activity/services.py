@@ -8,7 +8,6 @@ P3-D5: Weekly baseline recompute over last 56 days of aggregates (8 weeks)
        using mean and population standard deviation. Groups with n < 2 get stddev=0.
 """
 
-from collections import defaultdict
 from datetime import datetime, timedelta, timezone as dt_timezone
 from decimal import Decimal
 import logging
@@ -19,7 +18,7 @@ import zoneinfo
 import h3
 
 from django.conf import settings
-from django.db import connection, transaction
+from django.db import transaction
 from django.db.models import Avg, Count, F, StdDev, Sum
 from django.db.models.functions import ExtractHour, ExtractIsoWeekDay, ExtractMinute
 from django.utils import timezone
@@ -166,96 +165,54 @@ def recompute_baselines(
     updated_count = 0
 
     with transaction.atomic():
-        if connection.vendor == "sqlite":
-            # Fallback for SQLite in local non-spatial test environments
-            aggs = ActivityAggregate.objects.filter(
+        # Aggregated in PostgreSQL, one row per cell, weekday and 5-minute slot
+        qs = (
+            ActivityAggregate.objects.filter(
                 resolution=resolution,
                 time_bucket__gte=cutoff,
                 time_bucket__lte=now,
             )
-            groups = defaultdict(list)
-            for agg in aggs:
-                tb_ist = agg.time_bucket.astimezone(ist)
-                dow = tb_ist.weekday()  # 0=Monday, 6=Sunday
-                minute_slot = tb_ist.hour * 60 + tb_ist.minute
-                groups[(agg.h3_index, agg.resolution, dow, minute_slot)].append(
-                    agg.active_count
-                )
+            .annotate(
+                dow=ExtractIsoWeekDay("time_bucket", tzinfo=ist) - 1,
+                minutes=ExtractHour("time_bucket", tzinfo=ist) * 60
+                + ExtractMinute("time_bucket", tzinfo=ist),
+            )
+            .values("h3_index", "resolution", "dow", "minutes")
+            .annotate(
+                avg=Avg("active_count"),
+                sd=StdDev("active_count", sample=False),
+                n=Count("id"),
+            )
+        )
 
-            for (h3, res, dow, minute_slot), counts in groups.items():
-                n = len(counts)
-                avg_val = Decimal(str(round(sum(counts) / n, 2)))
-                if n < 2:
-                    sd_val = Decimal("0.00")
-                else:
-                    mean = sum(counts) / n
-                    variance = sum((x - mean) ** 2 for x in counts) / n
-                    sd_val = Decimal(str(round(variance ** 0.5, 2)))
-
-                _, was_created = HistoricalBaseline.objects.update_or_create(
-                    h3_index=h3,
-                    resolution=res,
-                    day_of_week=dow,
-                    time_bucket_minutes=minute_slot,
-                    defaults={
-                        "avg_active_count": avg_val,
-                        "stddev_active_count": sd_val,
-                        "sample_count": n,
-                    },
-                )
-                if was_created:
-                    created_count += 1
-                else:
-                    updated_count += 1
-        else:
-            # Native SQL aggregation for PostgreSQL
-            qs = (
-                ActivityAggregate.objects.filter(
-                    resolution=resolution,
-                    time_bucket__gte=cutoff,
-                    time_bucket__lte=now,
-                )
-                .annotate(
-                    dow=ExtractIsoWeekDay("time_bucket", tzinfo=ist) - 1,
-                    minutes=ExtractHour("time_bucket", tzinfo=ist) * 60
-                    + ExtractMinute("time_bucket", tzinfo=ist),
-                )
-                .values("h3_index", "resolution", "dow", "minutes")
-                .annotate(
-                    avg=Avg("active_count"),
-                    sd=StdDev("active_count", sample=False),
-                    n=Count("id"),
-                )
+        for item in qs:
+            h3 = item["h3_index"]
+            res = item["resolution"]
+            dow = int(item["dow"])
+            minute_slot = int(item["minutes"])
+            n = item["n"]
+            avg_val = Decimal(str(round(item["avg"], 2)))
+            sd_val = (
+                Decimal("0.00")
+                if n < 2 or item["sd"] is None
+                else Decimal(str(round(item["sd"], 2)))
             )
 
-            for item in qs:
-                h3 = item["h3_index"]
-                res = item["resolution"]
-                dow = int(item["dow"])
-                minute_slot = int(item["minutes"])
-                n = item["n"]
-                avg_val = Decimal(str(round(item["avg"], 2)))
-                sd_val = (
-                    Decimal("0.00")
-                    if n < 2 or item["sd"] is None
-                    else Decimal(str(round(item["sd"], 2)))
-                )
-
-                _, was_created = HistoricalBaseline.objects.update_or_create(
-                    h3_index=h3,
-                    resolution=res,
-                    day_of_week=dow,
-                    time_bucket_minutes=minute_slot,
-                    defaults={
-                        "avg_active_count": avg_val,
-                        "stddev_active_count": sd_val,
-                        "sample_count": n,
-                    },
-                )
-                if was_created:
-                    created_count += 1
-                else:
-                    updated_count += 1
+            _, was_created = HistoricalBaseline.objects.update_or_create(
+                h3_index=h3,
+                resolution=res,
+                day_of_week=dow,
+                time_bucket_minutes=minute_slot,
+                defaults={
+                    "avg_active_count": avg_val,
+                    "stddev_active_count": sd_val,
+                    "sample_count": n,
+                },
+            )
+            if was_created:
+                created_count += 1
+            else:
+                updated_count += 1
 
     summary = {
         "baselines_created": created_count,

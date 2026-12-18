@@ -9,7 +9,6 @@ import uuid
 import pytest
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.utils import timezone
 
 from apps.accounts.factories import UserFactory
 from apps.discovery.factories import PlaceViewFactory, SavedPlaceFactory

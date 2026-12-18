@@ -4,14 +4,13 @@ Unit and integration tests for Celery ingestion job task and orchestration (P2-F
 
 import io
 import threading
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 import pytest
 from django.core.management import call_command
 from django.db import connections
 from celery.exceptions import Retry
 
 from apps.ingestion.models import IngestionJob
-from apps.ingestion.providers.base import Region
 from apps.ingestion.tasks import parse_region, run_ingestion_job
 from apps.places.models import PlaceSource
 

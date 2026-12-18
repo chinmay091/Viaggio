@@ -182,11 +182,6 @@ def pulse_cells(center: Any, radius_m: float, now: Optional[datetime] = None) ->
     return PulseCells(busy=frozenset(busy), quiet=frozenset(quiet))
 
 
-def pulse_busy_cells(center: Any, radius_m: float, now: Optional[datetime] = None) -> Set[str]:
-    """The ``unusually_busy`` cells of :func:`pulse_cells`."""
-    return set(pulse_cells(center, radius_m, now=now).busy)
-
-
 def _preferences_for(user: Any) -> dict:
     """
     Normalized preference view. A missing ``UserPreference`` row (new user)

@@ -224,7 +224,7 @@ class TestWeatherServiceExecution:
         assert initial_count > 0
 
         # Second run with same data
-        res2 = fetch_weather_for_city("Mumbai", hours_ahead=48, now=now, session=mock_session)
+        fetch_weather_for_city("Mumbai", hours_ahead=48, now=now, session=mock_session)
         second_count = WeatherData.objects.count()
         assert second_count == initial_count
 

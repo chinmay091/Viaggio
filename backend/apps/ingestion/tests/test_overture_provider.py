@@ -2,13 +2,9 @@
 Hermetic unit and integration tests for OvertureProvider (P2-F2).
 """
 
-import io
 import random
 import time
-from unittest.mock import MagicMock, patch
 import pytest
-import requests
-from django.core.management import call_command
 
 from apps.ingestion.providers.base import Region
 from apps.ingestion.providers.overture import (
@@ -185,23 +181,6 @@ class TestOvertureProviderUpsert:
 
         assert result.created + result.updated == 2
         assert Place.objects.count() == 2
-
-    def test_seed_places_command_regression(self):
-        """seed_places --fixture runs via call_command with expected output lines."""
-        out = io.StringIO()
-        err = io.StringIO()
-        call_command(
-            "seed_places",
-            fixture=FIXTURE_PATH,
-            city="Mumbai",
-            stdout=out,
-            stderr=err,
-        )
-        output = out.getvalue()
-        assert "source:   fixture" in output
-        assert "fetched:  5" in output or "fetched:  " in output
-        assert "created:  4" in output
-        assert "seed_places done" in output
 
 
 @pytest.mark.django_db

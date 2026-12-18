@@ -14,7 +14,7 @@ Target coverage:
 - Polygon structure (6 [lng, lat] vertices) and center
 """
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 from decimal import Decimal
 import zoneinfo
 

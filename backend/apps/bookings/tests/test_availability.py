@@ -136,7 +136,7 @@ class TestAvailableTables:
 
     def test_inactive_tables_excluded(self):
         restaurant = RestaurantFactory()
-        inactive = TableFactory(restaurant=restaurant, capacity=4, is_active=False)
+        TableFactory(restaurant=restaurant, capacity=4, is_active=False)
         active = TableFactory(restaurant=restaurant, capacity=4)
 
         assert available_tables(restaurant, DATE, 4) == [active]
@@ -184,7 +184,7 @@ class TestAvailableRooms:
     def test_capacity_and_active_filters(self, hotel, room):
         big_type = RoomTypeFactory(hotel=hotel, capacity=4)
         big = RoomFactory(room_type=big_type)
-        inactive = RoomFactory(room_type=RoomTypeFactory(hotel=hotel, capacity=4), is_active=False)
+        RoomFactory(room_type=RoomTypeFactory(hotel=hotel, capacity=4), is_active=False)
 
         assert set(available_rooms(hotel, datetime.date(2026, 12, 10), datetime.date(2026, 12, 11), 3)) == {big}
         assert set(available_rooms(hotel, datetime.date(2026, 12, 10), datetime.date(2026, 12, 11), 2)) == {room, big}

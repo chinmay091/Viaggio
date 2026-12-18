@@ -19,7 +19,6 @@ from rest_framework_simplejwt.tokens import AccessToken
 from apps.accounts.factories import UserFactory
 from apps.bookings.factories import (
     HotelReservationFactory,
-    ReservationFactory,
     RestaurantReservationFactory,
 )
 from apps.bookings.models import Payment, Reservation, RestaurantReservation

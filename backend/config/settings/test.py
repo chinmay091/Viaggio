@@ -3,15 +3,13 @@ Test settings.
 
 Fast, hermetic configuration for the automated test suite:
 - MD5 password hashing (no PBKDF2 latency)
-- LocMem cache + in-memory channel layer (no Redis needed)
+- LocMem cache (no Redis needed)
 - Celery runs eager (synchronously)
 
 Database:
-- Default (Docker / CI): the real PostGIS engine inherited from base. Django
-  creates and automatically drops a throwaway ``test_<NAME>`` database, so
-  spatial queries are tested against real PostGIS (plan §9: "SQLite is dead
-  for geo"). Requires the PostGIS service from docker-compose (or CI).
-- USE_SQLITE=True (Windows, non-spatial work only): in-memory SQLite.
+- The real PostGIS engine inherited from base. Django creates and drops a
+  throwaway ``test_<NAME>`` database, so spatial queries are tested against
+  real PostGIS. Requires the PostGIS service from docker-compose (or CI).
 """
 from .base import *
 
@@ -32,27 +30,12 @@ CACHES = {
     }
 }
 
-# In-memory Channel Layer for tests (no Redis needed)
-CHANNEL_LAYERS = {
-    "default": {
-        "BACKEND": "channels.layers.InMemoryChannelLayer",
-    }
-}
 
 # Celery tasks executed synchronously in tests
 CELERY_TASK_ALWAYS_EAGER = True
 CELERY_TASK_EAGER_PROPAGATES = True
 
 # --- Test database --------------------------------------------------------
-if USE_SQLITE:
-    # Fast, dependency-free, non-spatial only (accounts/common work on Windows)
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": ":memory:",
-        }
-    }
-else:
-    # PostGIS test DB: Django prefixes NAME with ``test_`` and drops it when
-    # the suite finishes. Override the base name if the environment demands it.
-    DATABASES["default"]["NAME"] = os.environ.get("TEST_DB_NAME", "viaggio")
+# PostGIS test DB: Django prefixes NAME with ``test_`` and drops it when
+# the suite finishes. Override the base name if the environment demands it.
+DATABASES["default"]["NAME"] = os.environ.get("TEST_DB_NAME", "viaggio")

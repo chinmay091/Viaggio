@@ -11,7 +11,6 @@ from datetime import timedelta, timezone as dt_timezone
 
 import pytest
 from django.contrib.gis.geos import Point
-from django.utils import timezone
 
 from apps.accounts.factories import UserFactory
 from apps.places.factories import PlaceFactory
@@ -68,7 +67,6 @@ def seeded_activity(grid_places):
     Returns (users, places, expected) where expected maps
     (h3_index_res8, bucket_start_iso) -> {"events": int, "active": int}.
     """
-    from django.utils.dateparse import parse_datetime
     from django.utils import timezone as tz
     from datetime import datetime as dt
 

@@ -2,7 +2,7 @@
 Command to fetch weather forecast data from Open-Meteo for a city (P2-F4).
 """
 
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import BaseCommand
 from apps.geo.services import fetch_weather_for_city
 
 

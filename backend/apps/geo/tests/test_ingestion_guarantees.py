@@ -24,7 +24,6 @@ from apps.common.testing import Reply
 from apps.geo import services
 from apps.geo.models import AirQualityData, WeatherData
 from apps.geo.services import (
-    AQ_VARIABLES,
     PartialResponseError,
     fetch_air_quality_for_city,
     fetch_weather_for_city,

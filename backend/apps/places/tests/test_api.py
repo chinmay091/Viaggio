@@ -194,7 +194,7 @@ class TestDetail:
             opening_hours={"monday": [{"open": "09:00", "close": "22:00"}]},
             tags=[tag],
         )
-        source = SourceFactory(place=place, provider_url="https://example.com/poi.1")
+        SourceFactory(place=place, provider_url="https://example.com/poi.1")
 
         response = authed_client.get(f"/api/v1/places/{place.pk}/")
 

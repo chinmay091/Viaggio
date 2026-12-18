@@ -19,7 +19,6 @@ api_v1_patterns = [
     path("bookings/", include("apps.bookings.urls")),
     path("restaurants/", include("apps.restaurants.urls")),
     path("hotels/", include("apps.hotels.urls")),
-    path("trips/", include("apps.trips.urls")),
 ]
 
 urlpatterns = [
