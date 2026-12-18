@@ -19,7 +19,7 @@ db.sqlite3
 htmlcov/
 .pytest_cache/
 
-# --- Node (legacy app is already committed; keep new installs out) ---
+# --- Node ---
 node_modules/
 npm-debug.log*
 

@@ -180,4 +180,3 @@ CI runs the same suite on every push: [.github/workflows/ci.yml](.github/workflo
 | `backend/apps/recommendations` | Where to go next (`next_stop.py`), and the older preference-only recommendation jobs |
 | `bench/` | Benchmark scripts, the k6 load test, Prometheus and Grafana config, and results ([BENCHMARKS.md](BENCHMARKS.md)) |
 | `backend/apps/activity`, `discovery`, `bookings`, `restaurants`, `hotels`, `notifications` | Other modules of the app (check-ins and busy-area detection, saved places, reservations). Not the focus of this README |
-| `viaggio/` | The original 2023 React prototype. Not maintained |
