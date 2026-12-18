@@ -18,6 +18,7 @@ from unittest import mock
 from urllib.parse import urlencode
 
 import pytest
+from django.contrib.gis.geos import Point
 from django.utils import timezone
 
 from apps.places.factories import ANCHOR_LAT, ANCHOR_LNG, PlaceFactory
@@ -120,7 +121,10 @@ class TestSyncPath:
     """<= 150 candidates: 200 with the ranked items inline (P4-D4)."""
 
     def test_sync_path_returns_200_ranked_with_reasons(self, authed_client, user):
-        places = PlaceFactory.create_batch(5)
+        # Within walking distance, so every place has a reason backed by data (its distance).
+        places = [
+            PlaceFactory(location=Point(ANCHOR_LNG + i * 0.001, ANCHOR_LAT, srid=4326)) for i in range(5)
+        ]
 
         response = authed_client.post(create_url())
 
@@ -142,6 +146,8 @@ class TestSyncPath:
         assert all(Decimal("0") <= s <= Decimal("100") for s in scores)
         assert scores == sorted(scores, reverse=True)
         assert all(r["reasons"] for r in recs)
+        # No crowd data exists in this test, so nothing may claim a place is quieter than usual.
+        assert not any("less busy than usual" in r["reasons"] for r in recs)
         assert {r["place"]["id"] for r in recs} == {str(p.pk) for p in places}
         assert all("location" in r["place"] and r["place"]["name"] for r in recs)
 

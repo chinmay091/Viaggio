@@ -26,6 +26,7 @@ from apps.recommendations.scoring import (
     MAX_REASONS,
     fetch_candidates,
     pulse_busy_cells,
+    pulse_cells,
     score_candidates,
     score_place,
 )
@@ -163,7 +164,10 @@ def test_pulse_factor_busy_and_free():
     assert "less busy than usual" not in busy_reasons
     free_score, free_reasons = score_place(place, FAR_M, neutral_prefs(), set())
     assert free_score == Decimal("10.00")
-    assert free_reasons == ["less busy than usual"]
+    assert free_reasons == []  # no baseline says it is less busy than usual
+    quiet_score, quiet_reasons = score_place(place, FAR_M, neutral_prefs(), set(), {place.h3_index_res8})
+    assert quiet_score == Decimal("10.00")
+    assert quiet_reasons == ["less busy than usual"]
 
 
 @pytest.mark.django_db
@@ -277,7 +281,7 @@ def test_new_user_scores_with_account_defaults():
     # category "cafe" is NOT preferred by default -> no category factor;
     # 15 (price 2) + 20 (at anchor) + 10 (pulse) + 0 (no rating) = 45.00
     assert first[0].score == Decimal("45.00")
-    assert first[0].reasons == ["within preferred price range", "0 m away", "less busy than usual"]
+    assert first[0].reasons == ["within preferred price range", "0 m away"]  # no crowd data: no pulse reason
     assert [sp.score for sp in first] == [sp.score for sp in second]
     assert [sp.reasons for sp in first] == [sp.reasons for sp in second]
 
@@ -291,7 +295,7 @@ def test_reasons_content_verbatim_spot_checks():
     tag = TagFactory(name="north_indian")
     place = _neutral_place(category="cafe", subcategory="North Indian", tags=[tag], price_level=2)
     prefs = make_prefs(categories=["cafe"], cuisines=["north_indian"], price=2)
-    score, reasons = score_place(place, 120.0, prefs, set())
+    score, reasons = score_place(place, 120.0, prefs, set(), {place.h3_index_res8})
     assert score == Decimal("80.00")  # 20 + 15 + 15 + 20 + 10
     # Risk #4: the most common reason strings are locked verbatim.
     assert "matches preferred category 'cafe'" in reasons
@@ -336,3 +340,37 @@ def test_fetch_candidates_radius_distance_order_and_limit():
     assert outside.pk not in pks and inactive.pk not in pks
     assert all(p.distance_m.m > 0 for p in results)
     assert fetch_candidates(ANCHOR, 6000.0, limit=1)[0].pk == near.pk
+
+
+@pytest.mark.django_db
+def test_no_crowd_data_gives_the_points_but_not_the_less_busy_reason():
+    """Without a baseline nothing says the place is less busy than usual; the score is unchanged."""
+    place = _neutral_place()
+    score, reasons = score_place(place, FAR_M, neutral_prefs(), set())
+    assert score == Decimal("10.00")
+    assert reasons == []
+
+
+@pytest.mark.django_db
+def test_pulse_cells_quiet_only_below_a_usable_baseline():
+    """quiet = z < 0 against a baseline with stddev > 0 and sample_count >= 3."""
+    bucket = _current_bucket()
+    slot = dict(day_of_week=bucket.weekday(), time_bucket_minutes=bucket.hour * 60 + bucket.minute)
+    origin = h3.latlng_to_cell(ANCHOR_LAT, ANCHOR_LNG, 8)
+    below, empty, above, thin, flat, none, busy = [origin, *h3.grid_ring(origin, 1)]
+
+    # Baseline defaults: avg 10, stddev 2, sample_count 10.
+    ActivityAggregateFactory(h3_index=below, time_bucket=bucket, active_count=7, event_count=7)  # z = -1.5
+    HistoricalBaselineFactory(h3_index=below, **slot)
+    HistoricalBaselineFactory(h3_index=empty, **slot)  # no aggregate: 0 active, z = -5
+    ActivityAggregateFactory(h3_index=above, time_bucket=bucket, active_count=12, event_count=12)  # z = 1
+    HistoricalBaselineFactory(h3_index=above, **slot)
+    HistoricalBaselineFactory(h3_index=thin, sample_count=2, **slot)  # too few weeks
+    HistoricalBaselineFactory(h3_index=flat, stddev_active_count=Decimal("0.00"), **slot)  # no spread
+    ActivityAggregateFactory(h3_index=busy, time_bucket=bucket, active_count=14, event_count=14)  # z = 2
+    HistoricalBaselineFactory(h3_index=busy, **slot)
+
+    cells = pulse_cells(ANCHOR, 10000.0, now=bucket)
+    assert cells.quiet == {below, empty}
+    assert cells.busy == {busy}
+    assert none not in cells.quiet | cells.busy

@@ -26,7 +26,7 @@ from django.utils import timezone
 
 from .llm.base import get_llm_provider
 from .models import Recommendation, RecommendationJob
-from .scoring import fetch_candidates, pulse_busy_cells, score_candidates
+from .scoring import fetch_candidates, pulse_cells, score_candidates
 
 logger = logging.getLogger("viaggio.recommendations")
 
@@ -70,10 +70,10 @@ def score_and_persist(job: RecommendationJob) -> int:
     anchor = Point(job.lng, job.lat, srid=4326)
     now = timezone.now()
     candidates = list(fetch_candidates(anchor, job.radius_m))
-    busy_cells = pulse_busy_cells(anchor, job.radius_m, now=now)
+    pulse = pulse_cells(anchor, job.radius_m, now=now)
     provider = get_llm_provider()
     scored = provider.rank_and_explain(
-        job, candidates, score_candidates(job.user, candidates, busy_cells, now=now)
+        job, candidates, score_candidates(job.user, candidates, pulse.busy, now=now, quiet_cells=pulse.quiet)
     )
     items = [
         Recommendation(job=job, place=sp.place, rank=rank, score=sp.score, reasons=list(sp.reasons))

@@ -11,7 +11,10 @@ Score (0-100), one factor per term:
 - ``dietary``     0/5  — ``dietary_restrictions`` intersect tags (advisory)
 - ``proximity``   20 within ``max_walking_distance_m``, linear 20 -> 0 up to 2x that
 - ``pulse``       10 if the place's res8 cell is NOT ``unusually_busy`` in the
-                  current 5-min bucket, else 0
+                  current 5-min bucket, else 0. The reason "less busy than usual"
+                  is given only when the cell's baseline for this slot shows it
+                  below its usual level now; with no baseline the points stay
+                  (the ranking is unchanged) but nothing is claimed
 - ``quality``     rating/5 * 15 (null rating = 0)
 
 Places have no cuisine/dietary columns, so tags + subcategory are the only
@@ -103,15 +106,24 @@ def fetch_candidates(center: Any, radius_m: float, limit: Optional[int] = None) 
     return qs[: max(0, int(limit))]
 
 
-def pulse_busy_cells(center: Any, radius_m: float, now: Optional[datetime] = None) -> Set[str]:
+@dataclass(frozen=True)
+class PulseCells:
+    """res8 cells judged against their baseline for the current 5-minute slot."""
+
+    busy: frozenset  # z >= 2.0: unusually busy
+    quiet: frozenset  # z < 0: fewer active users than usual right now
+
+
+def pulse_cells(center: Any, radius_m: float, now: Optional[datetime] = None) -> PulseCells:
     """
-    res8 cells within ``radius_m`` whose current 5-minute bucket is
-    ``unusually_busy`` (P3-D6 z rule: z = (active - avg) / stddev with
-    stddev > 0 and sample_count >= 3; busy when z >= 2.0).
+    res8 cells within ``radius_m``, judged by the P3-D6 z rule
+    (z = (active - avg) / stddev, only with stddev > 0 and sample_count >= 3):
+    ``busy`` when z >= 2.0, ``quiet`` when z < 0. A cell with a usable baseline
+    and no aggregate in the current bucket has 0 active users. A cell without a
+    usable baseline is in neither set: there is nothing to compare it with.
 
     Runs **once per job** (risk #1): one ``grid_disk`` + one aggregate query
-    + one baseline query — scoring then checks membership in the returned
-    ``set`` in memory, never per place.
+    + one baseline query; scoring then checks set membership in memory.
     """
     if hasattr(center, "y") and hasattr(center, "x"):
         center_lat, center_lng = float(center.y), float(center.x)
@@ -142,41 +154,37 @@ def pulse_busy_cells(center: Any, radius_m: float, now: Optional[datetime] = Non
         if h3.great_circle_distance(anchor_latlng, h3.cell_to_latlng(cell), unit="m") <= radius_m
     ]
 
-    aggs = list(
+    active = dict(
         ActivityAggregate.objects.filter(
             resolution=8,
             time_bucket=bucket_time,
             h3_index__in=candidate_cells,
             active_count__gt=0,
-        )
+        ).values_list("h3_index", "active_count")
     )
-    if not aggs:
-        return set()
+    baselines = HistoricalBaseline.objects.filter(
+        resolution=8,
+        h3_index__in=candidate_cells,
+        day_of_week=bucket_time.weekday(),
+        time_bucket_minutes=bucket_time.hour * 60 + bucket_time.minute,
+        sample_count__gte=3,
+        stddev_active_count__gt=0,
+    )
 
-    matched_cells = [agg.h3_index for agg in aggs]
-    dow = bucket_time.weekday()
-    minute_slot = bucket_time.hour * 60 + bucket_time.minute
-    baselines = {
-        b.h3_index: b
-        for b in HistoricalBaseline.objects.filter(
-            resolution=8,
-            h3_index__in=matched_cells,
-            day_of_week=dow,
-            time_bucket_minutes=minute_slot,
-        )
-    }
-
-    busy: Set[str] = set()
-    for agg in aggs:
-        baseline = baselines.get(agg.h3_index)
-        if baseline is None:
-            continue
+    busy, quiet = set(), set()
+    for baseline in baselines:
         stddev = float(baseline.stddev_active_count)
-        if stddev > 0 and baseline.sample_count >= 3:
-            z = round((agg.active_count - float(baseline.avg_active_count)) / stddev, 2)
-            if z >= 2.0:
-                busy.add(agg.h3_index)
-    return busy
+        z = round((active.get(baseline.h3_index, 0) - float(baseline.avg_active_count)) / stddev, 2)
+        if z >= 2.0:
+            busy.add(baseline.h3_index)
+        elif z < 0:
+            quiet.add(baseline.h3_index)
+    return PulseCells(busy=frozenset(busy), quiet=frozenset(quiet))
+
+
+def pulse_busy_cells(center: Any, radius_m: float, now: Optional[datetime] = None) -> Set[str]:
+    """The ``unusually_busy`` cells of :func:`pulse_cells`."""
+    return set(pulse_cells(center, radius_m, now=now).busy)
 
 
 def _preferences_for(user: Any) -> dict:
@@ -213,10 +221,17 @@ def _match_reason(singular: str, plural: str, names: list[str]) -> str:
     return f"{plural} '{', '.join(names)}'"
 
 
-def score_place(place: Place, distance_m: float, prefs: dict, busy_cells: Set[str]) -> tuple[Decimal, list[str]]:
+def score_place(
+    place: Place,
+    distance_m: float,
+    prefs: dict,
+    busy_cells: Set[str],
+    quiet_cells: Set[str] = frozenset(),
+) -> tuple[Decimal, list[str]]:
     """
-    Apply the P4-D2 formula to one place. ``busy_cells`` is the precomputed
-    set from :func:`pulse_busy_cells` (never recomputed per place, risk #1).
+    Apply the P4-D2 formula to one place. ``busy_cells`` and ``quiet_cells``
+    are the precomputed sets from :func:`pulse_cells` (never recomputed per
+    place, risk #1).
 
     Returns ``(score, reasons)`` — one human string per positive component,
     capped at ``MAX_REASONS``.
@@ -275,10 +290,11 @@ def score_place(place: Place, distance_m: float, prefs: dict, busy_cells: Set[st
             score += proximity_dec
             reasons.append(f"{int(round(d))} m away")
 
-    # pulse 10/0 — set membership, precomputed per job
+    # pulse 10/0 — set membership, precomputed per job. The reason needs evidence.
     if place.h3_index_res8 not in busy_cells:
         score += PULSE_WEIGHT
-        reasons.append("less busy than usual")
+        if place.h3_index_res8 in quiet_cells:
+            reasons.append("less busy than usual")
 
     # quality rating/5 * 15 (null rating = 0)
     if place.rating is not None:
@@ -295,6 +311,7 @@ def score_candidates(
     candidates: Iterable[Place],
     busy_cells: Optional[Set[str]] = None,
     now: Optional[datetime] = None,
+    quiet_cells: Optional[Set[str]] = None,
 ) -> list[ScoredPlace]:
     """
     Score every candidate (each must carry the ``distance_m`` annotation) and
@@ -305,10 +322,11 @@ def score_candidates(
     """
     prefs = _preferences_for(user)
     busy = set(busy_cells or ())
+    quiet = set(quiet_cells or ())
     scored = []
     for place in candidates:
         distance_m = _distance_meters(place.distance_m)
-        score, reasons = score_place(place, distance_m, prefs, busy)
+        score, reasons = score_place(place, distance_m, prefs, busy, quiet)
         scored.append(ScoredPlace(place=place, distance_m=distance_m, score=score, reasons=reasons))
     scored.sort(key=lambda sp: (-sp.score, sp.distance_m, sp.place.pk))
     return scored
