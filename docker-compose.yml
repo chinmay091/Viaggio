@@ -150,6 +150,86 @@ services:
       redis:
         condition: service_healthy
 
+  # ---- Benchmark stack (see BENCHMARKS.md) ----
+  #   docker compose --profile bench up -d --build
+  # gunicorn + production settings on a separate database (viaggio_bench) in the
+  # same Postgres, so benchmarks never touch the dev data. The secret key is
+  # generated at start unless BENCH_SECRET_KEY is set; nothing secret is stored here.
+  bench_api:
+    profiles: ["bench"]
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: viaggio_bench_api
+    command: >
+      sh -c "rm -rf /tmp/prometheus && mkdir -p /tmp/prometheus &&
+             export DJANGO_SECRET_KEY=$${BENCH_SECRET_KEY:-$$(python -c 'import secrets; print(secrets.token_urlsafe(50))')} &&
+             python manage.py migrate --noinput &&
+             gunicorn config.wsgi --bind 0.0.0.0:8000 --workers $${BENCH_API_WORKERS:-4}"
+    volumes:
+      - ./backend:/app
+      - ./bench:/bench
+      - ./.git:/repo/.git:ro
+    ports:
+      - "8010:8000"
+    networks:
+      default:
+        aliases: [bench-api]  # Django rejects "bench_api" as a Host header (underscore)
+    environment:
+      - DJANGO_SETTINGS_MODULE=config.settings.production
+      - DJANGO_ALLOWED_HOSTS=*
+      - BENCH_API_WORKERS=${BENCH_API_WORKERS:-4}
+      - POSTGRES_DB=viaggio_bench
+      - POSTGRES_USER=${POSTGRES_USER:-viaggio_user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-viaggio_password}
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - REDIS_URL=redis://redis:6379/5
+      - CELERY_BROKER_URL=redis://redis:6379/6
+      - CELERY_RESULT_BACKEND=redis://redis:6379/6
+      - CHANNELS_REDIS_URL=redis://redis:6379/7
+      - PROMETHEUS_MULTIPROC_DIR=/tmp/prometheus
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  prometheus:
+    profiles: ["bench"]
+    image: prom/prometheus:v3.5.0
+    container_name: viaggio_prometheus
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--web.enable-remote-write-receiver"]
+    volumes:
+      - ./bench/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9091:9090"
+
+  grafana:
+    profiles: ["bench"]
+    image: grafana/grafana:12.1.1
+    container_name: viaggio_grafana
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./bench/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./bench/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3001:3000"
+    depends_on: [prometheus]
+
+  #   docker compose --profile k6 run --rm -e STRATEGY=gist -e AREA=dense k6
+  k6:
+    profiles: ["k6"]
+    image: grafana/k6:1.2.3
+    command: ["run", "-o", "experimental-prometheus-rw", "/bench/k6/nearby.js"]
+    environment:
+      K6_PROMETHEUS_RW_SERVER_URL: http://prometheus:9090/api/v1/write
+      K6_PROMETHEUS_RW_TREND_STATS: p(50),p(95),p(99)
+    volumes:
+      - ./bench:/bench
+
 volumes:
   postgres_data:
     name: viaggio_postgres_data
