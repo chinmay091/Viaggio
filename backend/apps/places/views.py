@@ -118,15 +118,23 @@ def _strategy_from_params(params):
 
 def h3_cover(anchor, radius_m):
     """
-    (column, cells): H3 cells whose union covers the circle. A point within
-    radius_m lies in a cell whose center is within radius_m + edge, and
-    neighbouring centers are edge * sqrt(3) apart, so k rings suffice (+1 margin).
+    (column, cells): H3 cells whose union covers the circle.
+
+    A hexagon's circumradius equals its edge e. A point within radius_m of the
+    anchor lies in a cell whose center is within radius_m + e of the anchor, and
+    the anchor is within e of its own cell's center: every needed center is
+    within radius_m + 2e of the origin cell's center. The k-ring's outline is a
+    hexagon whose corners are k * sqrt(3) * e away but whose sides are only
+    1.5 * k * e away, so the ring covers every center within 1.5 * k * e.
+    e is taken from the origin cell's own edges, widened 5% for cells changing
+    size across the disk (H3 cell sizes vary by latitude and face).
     """
     res = 9 if radius_m <= H3_RES9_MAX_RADIUS_M else 8
-    edge_m = h3.average_hexagon_edge_length(res, unit="m")
-    k = math.ceil((radius_m + edge_m) / (edge_m * math.sqrt(3))) + 1
-    cells = h3.grid_disk(h3.latlng_to_cell(anchor.y, anchor.x, res), k)
-    return f"h3_index_res{res}", cells
+    origin = h3.latlng_to_cell(anchor.y, anchor.x, res)
+    edges = [h3.edge_length(e, unit="m") for e in h3.origin_to_directed_edges(origin)]
+    e_short, e_long = 0.95 * min(edges), 1.05 * max(edges)
+    k = math.ceil((radius_m + 2 * e_long) / (1.5 * e_short))
+    return f"h3_index_res{res}", h3.grid_disk(origin, k)
 
 
 def _spatial_queryset(anchor, radius_m, params, exclude_pk=None, strategy="gist"):

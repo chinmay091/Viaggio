@@ -3,6 +3,7 @@ near/?strategy=h3 must return exactly what the default GiST path returns: the
 H3 cover is only a candidate filter, the exact distance check decides.
 """
 
+import math
 import random
 
 import h3
@@ -39,6 +40,38 @@ def test_h3_returns_the_same_places_in_the_same_order(scattered_places, radius_m
     anchor = Point(center[1], center[0], srid=4326)
     gist = list(_spatial_queryset(anchor, radius_m, {}, strategy="gist").values_list("pk", flat=True))
     via_h3 = list(_spatial_queryset(anchor, radius_m, {}, strategy="h3").values_list("pk", flat=True))
+    assert via_h3 == gist
+
+
+def _destination(lat, lng, bearing_deg, distance_m):
+    """Point distance_m from (lat, lng) along bearing_deg on a sphere."""
+    r = 6371008.8
+    d, b = distance_m / r, math.radians(bearing_deg)
+    p1, l1 = math.radians(lat), math.radians(lng)
+    p2 = math.asin(math.sin(p1) * math.cos(d) + math.cos(p1) * math.sin(d) * math.cos(b))
+    l2 = l1 + math.atan2(math.sin(b) * math.sin(d) * math.cos(p1), math.cos(d) - math.sin(p1) * math.sin(p2))
+    return math.degrees(p2), math.degrees(l2)
+
+
+@pytest.mark.parametrize("radius_m", [1000, 1001, 8000, 25000])
+def test_h3_finds_places_just_inside_the_radius_in_every_direction(radius_m):
+    """
+    The worst case for a k-ring cover: places at 99% of the radius, every 5 degrees.
+    The first cover formula assumed the ring reaches k * sqrt(3) * e in every
+    direction; it reaches only 1.5 * k * e towards its sides. Its +1 ring hid
+    that up to 8 km, and it lost places at 25 km (found by the 482k-place benchmark).
+    """
+    places = []
+    for i, bearing in enumerate(range(0, 360, 5)):
+        lat, lng = _destination(CENTER[0], CENTER[1], bearing, 0.99 * radius_m)
+        place = Place(name=f"Edge{i}", slug=f"edge-{i}", category="cafe", location=Point(lng, lat, srid=4326))
+        place.fill_derived_fields()
+        places.append(place)
+    Place.objects.bulk_create(places)
+    anchor = Point(CENTER[1], CENTER[0], srid=4326)
+    gist = list(_spatial_queryset(anchor, radius_m, {}, strategy="gist").values_list("pk", flat=True))
+    via_h3 = list(_spatial_queryset(anchor, radius_m, {}, strategy="h3").values_list("pk", flat=True))
+    assert len(gist) == 72
     assert via_h3 == gist
 
 
